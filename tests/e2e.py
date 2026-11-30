@@ -32,6 +32,16 @@ with sync_playwright() as p:
     page.screenshot(path=str(SHOTS / "01-journal.png"))
     # main draw flow: who-is-it-for sheet → flip → "For you" pop-up with the full reading; then a 3-card spread
     page.evaluate("location.hash='today'"); page.wait_for_timeout(600)
+    # Home deck controls must open, close, and restore their buttons without leaving overlays behind.
+    page.click("#shuffleBtn"); page.wait_for_timeout(2100)
+    check(page.locator("#homeDeckOverlay").count() == 0 and not page.locator("#shuffleBtn").is_disabled(), "home Shuffle closes cleanly and re-enables")
+    page.click("#fanBtn"); page.wait_for_timeout(250)
+    check(page.locator("#homeDeckOverlay").is_visible(), "home Fan opens the deck picker")
+    page.click("#homeDeckOverlay .home-deck-close"); page.wait_for_timeout(150)
+    check(page.locator("#homeDeckOverlay").count() == 0, "home Fan overlay closes")
+    page.click("#cutBtn"); page.wait_for_timeout(200)
+    page.click("#homeCutApply"); page.wait_for_timeout(150)
+    check(page.locator("#homeDeckOverlay").count() == 0, "home Cut applies and closes")
     page.click("#drawBtn"); page.wait_for_timeout(500)
     check(page.is_visible("#whoSheet"), "draw asks “Who is this reading for?” first")
     page.screenshot(path=str(SHOTS / "02-who-sheet.png"))
