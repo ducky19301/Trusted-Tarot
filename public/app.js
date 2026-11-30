@@ -1319,7 +1319,7 @@
     const n = day.cards.length;
     $("#jPage").innerHTML = `
       <h2 class="page-date">${esc(fmtDate(day.date))}</h2>
-      <div class="actions" style="justify-content:flex-end"><button type="button" class="btn btn-ghost btn-sm" data-delete-personal-reading="${esc(day.date)}">Delete reading</button></div>
+      
       <p class="page-sub">${n} card${n === 1 ? "" : "s"} · ${esc([...new Set(day.cards.map((c) => c.source || "draw"))].join(" · "))}</p>
       ${(() => { const nm=ME.birth?numerology(ME.birth,null,day.date):null, pd=nm&&nm.rows.find(r=>r.label==="Personal Day"), current=S.astroToday&&S.astroToday.date===day.date?S.astroToday:null, historic=S.birthProfile&&window.TarotAstro?window.TarotAstro.run(S.birthProfile,day.date):current; return pd?`<div class="astro-journal-summary"><b>Astro + numerology · Personal Day ${pd.n}</b><p>Life Path ${nm.lp}: ${esc(NUM_MEAN[nm.lp]||"")}. Personal Day: ${esc(pd.meaning)}.</p>${historic&&historic.moon?`<p>Moon in ${esc(historic.moon.sign)} · ${esc(historic.moon.phase)}.</p>`:""}${historic&&historic.aspects&&historic.aspects.length?`<p>Transits: ${historic.aspects.slice(0,2).map(x=>`${esc(x.transit)} ${esc(x.aspect)} natal ${esc(x.natal)} · ${x.orb}°`).join(" · ")}.</p>`:""}<p class="muted">Reflection: where did these themes appear in your choices, relationships or daily routines?</p></div>`:""; })()}
       <div class="day-cards">${day.cards.map((c, cardIndex) => `
@@ -1345,6 +1345,7 @@
     wireCohPicker($("#jPage"), day.date, renderJournal);
     const chip = $(".date-chip.active"); if (chip && !$("#panel-journal").hidden) chip.scrollIntoView({ block: "nearest", inline: "center" });
   }
+  document.addEventListener("tarot:reading-deleted", () => { loadAll().catch(() => {}); });
   function showDay(i) {
     const dir = i > S.jIndex ? "turn-fwd" : "turn-back";
     S.jIndex = i; renderJournal();
@@ -1671,9 +1672,7 @@
     if (changed) await loadAll();
   }
 
-  /* ---------------- meditate ---------------- */
-  function setMed(file) { $("#medFrame").src = "/meditate/" + file; $("#medOpen").href = "/meditate/" + file; }
-  $$("[data-med]").forEach((b) => b.addEventListener("click", () => { segSelect(b.parentElement, b); setMed(b.dataset.med); S.medLoaded = true; }));
+  /* Meditation audio is rendered directly in the tab by meditation-controls.js. */
 
   /* ---------------- load ---------------- */
   const fetchAll = () => Promise.all([api("/api/entries"), api("/api/gaps"), api("/api/guests"), api("/api/outbox")]);
