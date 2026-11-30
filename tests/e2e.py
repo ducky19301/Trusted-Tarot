@@ -115,6 +115,13 @@ with sync_playwright() as p:
     page.evaluate("location.hash='journal'"); page.wait_for_timeout(800)
     ok_imgs = page.evaluate("() => [...document.querySelectorAll('img')].filter(i => i.complete && i.naturalWidth > 0 && /deck-|journal-img/.test(i.src)).length")
     check(ok_imgs > 0, f"card pictures load ({ok_imgs} on the journal tab)")
+    # Card library suit headings and top filters remain clickable and show the expected 14-card groups.
+    page.evaluate("location.hash='cards'"); page.wait_for_timeout(500)
+    page.click("#suitChips [data-suit='Cups']"); page.wait_for_timeout(150)
+    check(page.locator("#cardGrid .tile").count() == 14, "Cards tab suit filter shows all 14 Cups")
+    page.click("#suitChips [data-suit='all']"); page.wait_for_timeout(150)
+    page.click("#cardGrid [data-suit-jump='Wands']"); page.wait_for_timeout(150)
+    check(page.locator("#cardGrid .tile").count() == 14, "clickable Wands heading filters to 14 cards")
     # Fool's Journey: verify the home button opens the map, chapters open, and progress persists.
     page.evaluate("location.hash='practice'"); page.wait_for_timeout(700)
     page.click("[data-pv='learn']"); page.wait_for_timeout(500)
