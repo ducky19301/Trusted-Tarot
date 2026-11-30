@@ -1,10 +1,18 @@
 /* Tarot service worker: caches the static app shell (plus, since v10, the last good copy of read-only /api GETs for link drops) so the app opens instantly.
    Never caches /api writes, uploads, journal PDF/images, meditate audio, login/logout or anything private.
    Bump VERSION whenever index.html / app.css / app.js / practice*.js change so phones pick up the update. */
-const VERSION = "tarot-shell-v28";
+const VERSION = "tarot-shell-v29";
 const NG = {};
 const SHELL = [
-  "/", "/app.css?v=34", "/themes.css?v=8", "/app.js?v=35", "/practice-data.js?v=23", "/practice.js?v=23", "/learn-data.js?v=23", "/learn-ui.js?v=34", "/cohesive.js?v=23", "/habits.js?v=23", "/horoscope-story.js?v=23", "/astro-ui.js?v=23", "/config.js", "/vendor/supabase.js?v=23", "/vendor/astronomy.browser.min.js?v=23", "/places.js?v=23", "/astro.js?v=23", "/backend.js?v=23", "/appearance.js?v=23", "/settings.js?v=23", "/compat.js?v=23", "/compat-kb.js?v=23", "/compat-story.js?v=23", "/compat-ui.js?v=23", "/data/cards.json", "/login", "/manifest.webmanifest",
+  "/", "/app.css?v=34", "/themes.css?v=10", "/app.js?v=36",
+  "/practice-data.js?v=23", "/practice.js?v=23", "/fools-journey.js?v=1",
+  "/learn-data.js?v=33", "/learn-ui.js?v=35", "/astro-curriculum.js?v=32", "/astro-learning-ui.js?v=32",
+  "/cohesive.js?v=23", "/habits.js?v=23", "/horoscope-story.js?v=23", "/astro-ui.js?v=32",
+  "/theme-layouts.js?v=5", "/journal-ui.js?v=1", "/journal-export.js?v=1", "/meditation-controls.js?v=1",
+  "/config.js", "/appearance.js?v=24", "/settings.js?v=24", "/vendor/supabase.js?v=23",
+  "/vendor/astronomy.browser.min.js?v=23", "/places.js?v=23", "/astro.js?v=23", "/backend.js?v=23",
+  "/compat.js?v=23", "/compat-kb.js?v=23", "/compat-story.js?v=23", "/compat-ui.js?v=23",
+  "/data/cards.json", "/login", "/manifest.webmanifest",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/icons/favicon-32.png",
 ];
 // v10: last good copy of a few read-only /api GETs, served only while the public link is down
