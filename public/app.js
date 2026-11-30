@@ -18,7 +18,7 @@
     cards: [], byName: new Map(), entries: [], gaps: [], guests: [], outbox: [],
     src: "digital", count: 1, labels: "lcr", deck: [], drawn: [], saved: false, savedMine: false, todayView: "draw", homeSelected: [],
     pickSlot: 0, pickOpen: true, pickGroup: null, lastShare: null,
-    jIndex: 0, suit: "all", query: "", medLoaded: false, guestSel: null,
+    jIndex: 0, suit: "all", query: "", cardSort: "suit", medLoaded: false, guestSel: null,
   };
 
   function localDate(d = new Date()) {
@@ -1537,18 +1537,26 @@
     const hay = (c) => [c.name, c.upright, c.reversed, ...(c.keywords ? [...(c.keywords.upright || []), ...(c.keywords.reversed || [])] : [])].join(" ").toLowerCase();
     const list = S.cards.filter((c) => (S.suit === "all" || (S.suit === "major" ? c.arcana === "major" : c.suit === S.suit)) && (!q || hay(c).includes(q)));
     const groupOrder = ["Major Arcana", "Wands", "Cups", "Swords", "Pentacles"];
-    const groups = new Map(groupOrder.map((name) => [name, []]));
-    list.forEach((card) => {
-      const group = card.arcana === "major" ? "Major Arcana" : card.suit;
-      if (groups.has(group)) groups.get(group).push(card);
-    });
-    const sections = groupOrder.filter((group) => groups.get(group).length).map((group, index) => {
-      const items = groups.get(group);
-      const tiles = items.map((c) => `<button class="tile" data-id="${c.id}"><img src="${thumbImg(c.img)}" alt="" loading="lazy" /><span>${esc(c.name)}</span></button>`).join("");
-      return `<details class="suit-group" ${q || index === 0 ? "open" : ""}><summary>${esc(group)} <span class="suit-count">${items.length}</span></summary><div class="grid suit-grid">${tiles}</div></details>`;
-    }).join("");
+    const tileHTML = (items) => items.map((c) => `<button type="button" class="tile" data-id="${c.id}" aria-label="Open ${esc(c.name)}"><img src="${thumbImg(c.img)}" alt="" loading="lazy" /><span>${esc(c.name)}</span></button>`).join("");
+    let sections = "";
+    if (S.cardSort === "name") {
+      sections = `<section class="suit-group"><h3 class="suit-heading">Alphabetical · ${list.length} cards</h3><div class="grid suit-grid">${tileHTML([...list].sort((a,b)=>a.name.localeCompare(b.name)))}</div></section>`;
+    } else {
+      const groups = new Map(groupOrder.map((name) => [name, []]));
+      list.forEach((card) => { const group = card.arcana === "major" ? "Major Arcana" : card.suit; if (groups.has(group)) groups.get(group).push(card); });
+      sections = groupOrder.filter((group) => groups.get(group).length).map((group) => {
+        const value = group === "Major Arcana" ? "major" : group;
+        const items = groups.get(group);
+        return `<section class="suit-group"><button type="button" class="suit-heading" data-suit-jump="${value}" aria-label="Show only ${esc(group)}">${esc(group)} <span class="suit-count">${items.length}</span><span class="suit-open-hint">View suit ›</span></button><div class="grid suit-grid">${tileHTML(items)}</div></section>`;
+      }).join("");
+    }
     $("#cardGrid").innerHTML = sections || `<p class="empty">No cards match “${esc(S.query)}”.</p>`;
-    $$(".tile").forEach((t) => t.addEventListener("click", () => openCard(t.dataset.id)));
+    $(".tile", $("#cardGrid")).forEach((t) => t.addEventListener("click", () => openCard(t.dataset.id)));
+    $("[data-suit-jump]", $("#cardGrid")).forEach((b) => b.addEventListener("click", () => {
+      S.suit = b.dataset.suitJump;
+      $("#suitChips .chip").forEach((x) => x.classList.toggle("active", x.dataset.suit === S.suit));
+      renderLibrary();
+    }));
   }
   $("#resBtn").addEventListener("click", openResources);
   $("#cardSearch").addEventListener("input", (e) => { S.query = e.target.value; renderLibrary(); });
