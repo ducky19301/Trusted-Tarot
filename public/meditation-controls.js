@@ -36,9 +36,9 @@
   const paint=label=>{display.textContent=format(Math.ceil(remaining))+(label?" · "+label:"");};
   const stop=()=>{if(interval)clearInterval(interval);interval=null;running=false;pause.disabled=true;start.disabled=false;};
   const tick=()=>{remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));paint(remaining?"Session in progress":"Session complete · take a quiet moment");if(!remaining)stop();};
-  const resetTimer=()=>{stop();remaining=Number(duration.value)*60;paint("Ready when you are");};
+  const resetTimer=()=>{stop();remaining=Number(duration.value)*60;pause.textContent="Pause";paint("Ready when you are");};
   duration.addEventListener("change",resetTimer);
-  start.addEventListener("click",()=>{if(running)return;deadline=Date.now()+remaining*1000;running=true;start.disabled=true;pause.disabled=false;interval=setInterval(tick,250);tick();});
-  pause.addEventListener("click",()=>{if(!running)return;remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));stop();paint("Paused");});
+  start.addEventListener("click",()=>{if(running)return;if(remaining<=0)remaining=Number(duration.value)*60;deadline=Date.now()+remaining*1000;running=true;start.disabled=true;pause.disabled=false;pause.textContent="Pause";interval=setInterval(tick,250);tick();});
+  pause.addEventListener("click",()=>{if(running){remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));stop();start.disabled=true;pause.disabled=false;pause.textContent="Resume";paint("Paused");}else if(remaining>0){deadline=Date.now()+remaining*1000;running=true;start.disabled=true;pause.disabled=false;pause.textContent="Pause";interval=setInterval(tick,250);tick();}});
   reset.addEventListener("click",resetTimer);paint("Ready when you are");
 })();
