@@ -12,7 +12,7 @@ const SHELL = [
   "/config.js", "/appearance.js?v=24", "/settings.js?v=24", "/vendor/supabase.js?v=23",
   "/vendor/astronomy.browser.min.js?v=23", "/places.js?v=23", "/astro.js?v=23", "/backend.js?v=23",
   "/compat.js?v=23", "/compat-kb.js?v=23", "/compat-story.js?v=23", "/compat-ui.js?v=23",
-  "/data/cards.json", "/login", "/manifest.webmanifest",
+  "/data/cards.json", "/login.html", "/signup.html", "/manifest.webmanifest",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/icons/favicon-32.png",
 ];
 // v10: last good copy of a few read-only /api GETs, served only while the public link is down
