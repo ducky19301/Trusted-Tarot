@@ -35,6 +35,10 @@ test("Shuffle uses the Home deck state and respects reduced-motion settings", ()
   assert.match(app, /S\.deck = shuffle\(S\.cards\)/);
   assert.match(app, /prefers-reduced-motion: reduce/);
   assert.match(app, /homeDeckModal\("shuffle"\)/);
+  assert.match(app, /\$\$\("\.mini",el\)\.forEach/);
+  assert.match(app, /\$\$\("\.home-fan-card",el\)\.forEach/);
+  assert.match(app, /event.key === "Escape" && \$\("#homeDeckOverlay"\)/);
+  assert.match(app, /catch \(error\) \{\s*closeHomeDeck\(\);/);
 });
 
 test("Service worker cache is bumped and precaches the current Home app assets", () => {
