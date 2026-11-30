@@ -47,7 +47,6 @@ test('learning UI exposes a dedicated Fool’s Journey map and binds every card 
   assert.equal(typeof UI.journeyHome, 'function');
   assert.ok(learnUISource.includes('$("[data-sec]", el).forEach('));
   assert.ok(learnUISource.includes('$("[data-jchapter]", el).forEach('));
-  assert.ok(!learnUISource.includes('$("[data-jchapter]", el).forEach('));
 });
 test('sources are honest: nothing is marked read that was not', () => {
   assert.equal(L.SOURCES.greer.read, 'listed');
