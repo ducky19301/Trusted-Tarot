@@ -7,6 +7,10 @@
   const pause = document.getElementById("medPause");
   const reset = document.getElementById("medReset");
   if (!duration || !display || !start || !pause || !reset) return;
+  const frame = document.getElementById("medFrame");
+  const openLink = document.getElementById("medOpen");
+  if (frame && !frame.getAttribute("src")) frame.src = "/meditate/natalie-tones.html";
+  if (openLink) openLink.href = "/meditate/natalie-tones.html";
   let remaining = Number(duration.value) * 60, deadline = 0, interval = null, running = false;
   const format = (seconds) => {
     const n = Math.max(0, Math.ceil(seconds));
