@@ -140,7 +140,7 @@ with sync_playwright() as p:
     # second user: sign up, befriend via invite, see the share
     page.click("#logoutForm button") if page.is_visible("#logoutForm button") else page.evaluate("document.getElementById('logoutForm').requestSubmit()")
     page.wait_for_url("**/login**", timeout=8000)
-    page.goto(URL + "/signup?next=" + "%2Finvite%2Finv-natalie".replace("%2Finvite%2Finv-natalie", "%2F%23friends%3Finvite%3Dinv-natalie"))
+    page.goto(URL + "/signup.html?next=" + "%2Finvite%2Finv-natalie".replace("%2Finvite%2Finv-natalie", "%2F%23friends%3Finvite%3Dinv-natalie"))
     page.fill("#dn", "Sam"); page.fill("#un", "sam_1"); page.fill("#pw", "longpassword"); page.fill("#pw2", "longpassword"); page.fill("#bd", "1990-06-15"); page.click("#go")
     page.wait_for_timeout(2500)
     page.click("#frInvAccept"); page.wait_for_timeout(1200)
