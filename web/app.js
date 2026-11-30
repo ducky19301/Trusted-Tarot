@@ -1116,11 +1116,15 @@
       lockSave(true);
       const clar = (S.clar || []).map((x) => ({ id: x.card.id, orientation: x.orientation, source: drawSource(), position: clarLabel(x) }));
       const note = [intentNote(), $("#noteInput").value].filter(Boolean).join("\n");
-      const res = await api("/api/entries", { date: localDate(), cards: [...payloadCards(), ...clar], note, spreadLabels: clar.length ? null : labelsNow(), intent: S.intent && S.intent.text.trim() ? { type: S.intent.type, text: S.intent.text.trim() } : null, spread: S.spreadKey ? SPREADS[S.spreadKey].name : S.count === 3 ? `3-card (${LABELS[S.labels].join(" · ")})` : S.count === 1 ? "One card" : `${S.count} cards`, cohesive: { exclude: cohEx(localDate()) } });
+      const savedDate = localDate();
+      const res = await api("/api/entries", { date: savedDate, cards: [...payloadCards(), ...clar], note, spreadLabels: clar.length ? null : labelsNow(), intent: S.intent && S.intent.text.trim() ? { type: S.intent.type, text: S.intent.text.trim() } : null, spread: S.spreadKey ? SPREADS[S.spreadKey].name : S.count === 3 ? `3-card (${LABELS[S.labels].join(" · ")})` : S.count === 1 ? "One card" : `${S.count} cards`, cohesive: { exclude: cohEx(savedDate) } });
+      let astroStatus = "";
+      try { await api(`/api/entries/${encodeURIComponent(savedDate)}/astro/auto`, { date: savedDate }); astroStatus = " Astro tie-ins added to this entry."; }
+      catch (_) { astroStatus = " Astro tie-ins will appear when your birth details are available."; }
       S.saved = true; S.savedMine = true;
       $("#dfFull") && $(".clar-bar", $("#dfFull")) && $(".clar-bar", $("#dfFull")).remove();
       S.lastShare = S.drawn.map((d, i) => ({ name: d.card.name, orientation: d.orientation, source: drawSource(), position: posLabel(i) }));
-      setSaveStatus(!res.added.length ? "Already in today’s journal — nothing new to add." : "Saved to today’s journal." + (res.skipped.length ? ` (${res.skipped.join(", ")} was already there.)` : ""));
+      setSaveStatus((!res.added.length ? "Already in today’s journal — nothing new to add." : "Saved to today’s journal.") + (res.skipped.length ? ` (${res.skipped.join(", ")} was already there.)` : "") + astroStatus);
       $("#noteInput").value = "";
       renderReadings();
       await loadAll();
@@ -1604,7 +1608,23 @@
     renderAstroToday();
     const pending = S.outbox.filter((o) => o.status === "pending_astro");
     $("#astroPending").innerHTML = pending.length ? `<div class="queue"><b>Waiting for Astro</b> · ${pending.map((o) => `${esc(short(o.date))}: ${o.cards.map((c) => esc(c.name) + (isRev(c.orientation) ? " (rev.)" : "")).join(", ")}`).join(" · ")}</div>` : "";
-    $("#astroList").innerHTML = sortedDays().map((day) => {
+    const history = myCardList();
+    const byCard = new Map(), bySuit = new Map();
+    let reversed = 0, major = 0;
+    history.forEach((card) => {
+      byCard.set(card.name, (byCard.get(card.name) || 0) + 1);
+      if (isRev(card.orientation)) reversed++;
+      const knowledge = S.byName.get(String(card.name || "").toLowerCase());
+      const suit = knowledge ? (knowledge.arcana === "major" ? "Major Arcana" : knowledge.suit) : null;
+      if (suit) { bySuit.set(suit, (bySuit.get(suit) || 0) + 1); if (suit === "Major Arcana") major++; }
+    });
+    const repeated = [...byCard].filter(([, count]) => count > 1).sort((a,b) => b[1]-a[1]).slice(0,4);
+    const leadingSuit = [...bySuit].sort((a,b) => b[1]-a[1])[0];
+    const historySummary = history.length ? '<section class="astro-study-block astro-history-summary"><h3>Your tarot patterns over time</h3>' +
+      '<p>Across ' + history.length + ' saved cards from ' + new Set(S.entries.map(e => e.date)).size + ' reading days, ' + major + ' were Major Arcana cards and ' + reversed + ' appeared reversed. ' + (leadingSuit ? esc(leadingSuit[0]) + ' is the most common group (' + leadingSuit[1] + ' cards). ' : '') + 'These counts show which symbols have been recurring in your journal.</p>' +
+      '<p>' + (repeated.length ? 'The cards that have returned most often are ' + repeated.map(([name,count]) => esc(name) + ' (' + count + ' times)').join(', ') + '. ' : 'No card has repeated in the saved history yet. ') + 'A repeated card can be a useful prompt to revisit its theme, notice what has changed since it last appeared, and compare the card with real events rather than treating repetition as a prediction.</p></section>' :
+      '<section class="astro-study-block astro-history-summary"><h3>Your tarot patterns over time</h3><p>Save a reading to start building a long-term picture of recurring cards, suits, Major Arcana themes and reversals here.</p></section>';
+    const dayHistory = sortedDays().map((day) => {
       const missing = day.cards.filter((c) => !c.astro).length;
       const pend = day.cards.filter((c) => !c.astro && astroPending(day.date, c.name)).length;
       const weave = weaveOf(day.notes);
@@ -1623,6 +1643,7 @@
         ${weave ? `<div class="weave">${weave}</div>` : ""}
       </section>`;
     }).join("");
+    $("#astroList").innerHTML = historySummary + dayHistory;
   }
 
   /* ---------------- meditate ---------------- */
