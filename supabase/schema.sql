@@ -215,3 +215,15 @@ create policy "own files write" on storage.objects for insert to authenticated
 drop policy if exists "own files delete" on storage.objects;
 create policy "own files delete" on storage.objects for delete to authenticated
   using (bucket_id = 'uploads' and (storage.foldername(name))[1] = auth.uid()::text);
+
+
+-- Allow a signed-in user to permanently delete only their own account.
+-- Cascades remove profile, journal docs, friendships, requests and shares.
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if auth.uid() is null then raise exception 'login required'; end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
