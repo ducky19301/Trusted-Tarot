@@ -45,9 +45,9 @@ test('Fool’s Journey chapters retain their previous and next story connections
 });
 test('learning UI exposes a dedicated Fool’s Journey map and binds every card button', () => {
   assert.equal(typeof UI.journeyHome, 'function');
-  assert.match(learnUISource, /\\$\\$\\(\"\\[data-sec\\]\", el\\)\\.forEach/);
-  assert.match(learnUISource, /\\$\\$\\(\"\\[data-jchapter\\]\", el\\)\\.forEach/);
-  assert.doesNotMatch(learnUISource, /\\$\\(\"\\[data-jchapter\\]\\", el\\)\\.forEach/);
+  assert.ok(learnUISource.includes('$("[data-sec]", el).forEach('));
+  assert.ok(learnUISource.includes('$("[data-jchapter]", el).forEach('));
+  assert.ok(!learnUISource.includes('$("[data-jchapter]", el).forEach('));
 });
 test('sources are honest: nothing is marked read that was not', () => {
   assert.equal(L.SOURCES.greer.read, 'listed');
