@@ -1025,3 +1025,28 @@ html[data-screen-layout] .seg-btn:focus-visible { outline:2px solid var(--gold-s
 #panel-journal .js-heading small { font-size:.7rem; font-weight:400; color:var(--muted,#aaa); }
 #panel-journal .js-content { padding:0; }
 #panel-journal .js-content textarea { width:100%; min-height:92px; }
+
+
+/* Theme parity: themes may change palette and typography, never the order or layout of app sections. */
+html[data-screen-layout] #panel-today > [data-layout-part="daily-context"] { order:0 !important; }
+html[data-screen-layout] #panel-today > [data-layout-part="import-tools"] { order:1 !important; }
+html[data-screen-layout] #panel-today > [data-layout-part="saved-reading"] { order:2 !important; }
+html[data-screen-layout] #panel-today > [data-layout-part="reading-workspace"] { order:3 !important; }
+html[data-screen-layout] #panel-journal > [data-layout-part="journal-summary"] { order:0 !important; }
+html[data-screen-layout] #panel-journal > [data-layout-part="journal-insight"] { order:1 !important; }
+html[data-screen-layout] #panel-journal > [data-layout-part="journal-date-nav"] { order:2 !important; }
+html[data-screen-layout] #panel-journal > [data-layout-part="journal-pages"] { order:3 !important; }
+html[data-screen-layout] #panel-journal > [data-layout-part="journal-export"] { order:4 !important; }
+html[data-screen-layout] #panel-cards > [data-layout-part="library-tools"] { order:0 !important; }
+html[data-screen-layout] #panel-cards > [data-layout-part="card-collection"] { order:1 !important; }
+html[data-screen-layout] #panel-practice > [data-layout-part="learning-nav"] { order:0 !important; }
+html[data-screen-layout] #panel-practice > [data-layout-part="learning-content"] { order:1 !important; }
+html[data-screen-layout] #panel-astro > [data-layout-part="screen-intro"] { order:0 !important; }
+html[data-screen-layout] #panel-astro > [data-layout-part="astro-feature"] { order:1 !important; }
+html[data-screen-layout] #panel-astro > [data-layout-part="astro-pending"] { order:2 !important; }
+html[data-screen-layout] #panel-astro > [data-layout-part="astro-library"] { order:3 !important; }
+html[data-screen-layout] #panel-guests .people { order:0 !important; }
+html[data-screen-layout] #panel-guests .profile { order:1 !important; }
+html[data-screen-layout] #panel-journal .book { overflow:visible !important; height:auto !important; max-height:none !important; }
+html[data-screen-layout] #panel-meditate .med-frame { overflow:visible !important; height:auto !important; max-height:none !important; }
+html[data-screen-layout] #panel-meditate .med-frame iframe { max-height:none; }
