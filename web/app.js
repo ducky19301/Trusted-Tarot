@@ -767,6 +767,7 @@
     const el = $("#homeDeckOverlay");
     if (el) el.remove();
   }
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && $("#homeDeckOverlay")) closeHomeDeck(); });
   function ensureHomeDeck() {
     if (!Array.isArray(S.deck) || S.deck.length < S.count) S.deck = shuffle(S.cards);
   }
@@ -884,7 +885,7 @@
       if (modal && modal.isConnected && $("#homeDeckOverlay") === modal) closeHomeDeck();
       hint.textContent = "Shuffled · 78 cards, ready when you are.";
     } catch (error) {
-      if (modal && modal.isConnected && $("#homeDeckOverlay") === modal) closeHomeDeck();
+      closeHomeDeck();
       hint.textContent = "The shuffle couldn't finish. Please try again.";
       console.error("Home deck shuffle failed:", error);
     } finally {
