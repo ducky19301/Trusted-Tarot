@@ -1876,10 +1876,9 @@
       <h3 class="fr-h">Sharing preferences</h3><p class="muted">Choose whole categories only. Turning a category on shares all saved items in that category; turning it off removes those shares. No individual dates or readings are selected.</p>
       <div class="fr-share-categories">
         ${categoryToggle("readings", "All readings", days.map(d => ({ kind: "reading", ref: d.date })).concat(greads.map(({ r }) => ({ kind: "guest_reading", ref: r.id }))))}
-        ${}
         ${categoryToggle("practice", "Practice readings", pr.map(r => ({ ref: r.id })))}
       </div>`;
-    $("[data-share-category]", el).forEach(input => { input.indeterminate = Number(input.dataset.sharedCount) > 0 && Number(input.dataset.sharedCount) < Number(input.dataset.total); });
+    $$("[data-share-category]", el).forEach(input => { input.indeterminate = Number(input.dataset.sharedCount) > 0 && Number(input.dataset.sharedCount) < Number(input.dataset.total); });
     const st = $("#frSt");
     $("#frSend").addEventListener("click", async () => { try { const r = await social("request", { username: $("#frName").value }); st.textContent = r.status === "friends" ? "You’re now friends." : r.status === "already friends" ? "You’re already friends." : "Request sent."; renderFriends(); } catch (e) { st.textContent = e.message; } });
     $("#frCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(link); st.textContent = "Invite link copied."; } catch (_) { $("#frLink").select(); document.execCommand("copy"); st.textContent = "Invite link copied."; } });
