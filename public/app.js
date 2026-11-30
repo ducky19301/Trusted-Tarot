@@ -268,13 +268,22 @@
       show("numerology", `Numerology for ${localDate()}`, text);
     });
   }
+  async function ensureBirthProfile() {
+    if (S.birthProfile) return S.birthProfile;
+    if (!S.birthProfilePromise) {
+      S.birthProfilePromise = api("/api/profile/birth")
+        .then((profile) => { S.birthProfile = profile && profile.birth ? profile.birth : null; return S.birthProfile; })
+        .catch(() => null);
+    }
+    return S.birthProfilePromise;
+  }
   async function renderAstroToday() {
     const el = $("#astroToday"); if (!el) return;
     if (el.dataset.date === localDate() && el.innerHTML) return;
     el.dataset.date = localDate();
     if (window.AstroUI && window.HoroscopeStory) {
       // Load the full birth profile once so historical journal dates can be calculated against the same natal chart.
-      if (!S.birthProfile) { try { const profile = await api("/api/profile/birth"); if (profile && profile.birth) S.birthProfile = profile.birth; } catch (_) {} }
+      await ensureBirthProfile();
       await window.AstroUI.render(el, { name: (ME.name || "").split(" ")[0], date: localDate(), birthDate: ME.birth, fullName: ME.name, entries: S.entries, load: async () => { const h = await api("/api/astro/today"); S.astroToday = h; return h; } });
       if (S.birthProfile) { renderJournal(); renderAstro(); autoWeaveHistory().catch(() => {}); }
       return;
@@ -1672,6 +1681,8 @@
     const [entries, gaps, guests, outbox] = await (pre || fetchAll());
     Object.assign(S, { entries, gaps, guests, outbox });
     renderRecap(); renderGaps(); renderJournal(); renderAstro(); renderGuestsTab(); renderSavedToday();
+    // Keep Astro and the journal in sync after every load, not only the first time Astro is opened.
+    ensureBirthProfile().then((birth) => { if (birth) autoWeaveHistory().catch(() => {}); });
   }
   document.addEventListener("tarot:reading-imported", () => { loadAll().catch(() => {}); });
 
