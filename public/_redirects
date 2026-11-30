@@ -2,3 +2,5 @@
 /invite/:token      /#friends?invite=:token  302
 /meditate           /meditate/natalie-tones.html  302
 /meditate/          /meditate/natalie-tones.html  200
+/login              /login.html  200
+/signup             /signup.html  200
