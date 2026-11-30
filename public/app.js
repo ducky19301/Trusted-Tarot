@@ -785,7 +785,7 @@
         <p class="hint center">78 cards are being mixed into a fresh order…</p>
       </section>`;
       document.body.appendChild(el);
-      $(".mini",el).forEach((m,i)=>{
+      $$(".mini",el).forEach((m,i)=>{
         const half=i%2?1:-1;
         m.style.setProperty("--hx",`${half*(60+Math.random()*20)}px`);
         m.style.setProperty("--hr",`${half*(6+Math.random()*6)}deg`);
@@ -814,7 +814,7 @@
         <div class="actions"><button type="button" class="btn btn-gold" id="homeFanDraw" disabled>Use selected cards</button><button type="button" class="btn btn-ghost" id="homeFanReshuffle">Shuffle again</button></div>
       </section>`;
       document.body.appendChild(el);
-      $(".home-fan-card",el).forEach(btn=>btn.addEventListener("click",()=>{
+      $$(".home-fan-card",el).forEach(btn=>btn.addEventListener("click",()=>{
         const id=btn.dataset.homeCard,at=S.homeSelected.indexOf(id);
         if(at>=0) S.homeSelected.splice(at,1);
         else if(S.homeSelected.length<S.count) S.homeSelected.push(id);
