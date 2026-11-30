@@ -18,13 +18,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="app.css?v=35" />
+  <link rel="stylesheet" href="app.css?v=36" />
   <link rel="stylesheet" href="themes.css?v=14" />
   <script src="appearance.js?v=24"></script>
 </head>
-<body>
+<body class="fit-shell">
   <div class="stars" aria-hidden="true"></div>
-  <div class="app">
+  <div class="app fit-shell">
     <header class="header">
       <p class="eyebrow">Natalie’s Tarot</p>
       <h1>Daily Deck</h1>
@@ -53,7 +53,7 @@
     </div>
 
     <!-- TODAY -->
-    <section class="panel" id="panel-today" role="tabpanel" aria-labelledby="tab-today" tabindex="-1" hidden>
+    <section class="panel fit-panel" id="panel-today" role="tabpanel" aria-labelledby="tab-today" tabindex="-1" hidden>
       <p class="recap-line" id="todayRecap"></p>
       <div class="reading-import">
         <button type="button" class="btn btn-ghost btn-sm" id="importReadingToggle" aria-expanded="false">＋ Import a past reading</button>
@@ -172,7 +172,7 @@
     </section>
 
     <!-- JOURNAL -->
-    <section class="panel" id="panel-journal" role="tabpanel" aria-labelledby="tab-journal" tabindex="-1" hidden>
+    <section class="panel fit-panel" id="panel-journal" role="tabpanel" aria-labelledby="tab-journal" tabindex="-1" hidden>
       <div id="recapBox"></div>
       <div id="gapBox"></div>
       <div class="journal-bar">
@@ -185,7 +185,7 @@
     </section>
 
     <!-- GUESTS -->
-    <section class="panel" id="panel-guests" role="tabpanel" aria-labelledby="tab-guests" tabindex="-1" hidden>
+    <section class="panel fit-panel" id="panel-guests" role="tabpanel" aria-labelledby="tab-guests" tabindex="-1" hidden>
       <p class="intro">People you read for. Kept apart from your journal and never sent to Astro.</p>
       <div class="guests-layout">
         <aside class="people">
@@ -203,7 +203,7 @@
     </section>
 
     <!-- CARDS -->
-    <section class="panel" id="panel-cards" role="tabpanel" aria-labelledby="tab-cards" tabindex="-1" hidden>
+    <section class="panel fit-panel" id="panel-cards" role="tabpanel" aria-labelledby="tab-cards" tabindex="-1" hidden>
       <div class="library-bar">
         <input type="search" id="cardSearch" placeholder="Search 78 cards…" aria-label="Search cards" />
         <label class="card-sort"><span>Sort</span><select id="cardSort" aria-label="Sort cards"><option value="suit">By suit</option><option value="name">By card name</option></select></label>
@@ -221,7 +221,7 @@
     </section>
 
     <!-- PRACTICE (study only: saved to data/practice.json, never the journal, outbox or Astro) -->
-    <section class="panel" id="panel-practice" role="tabpanel" aria-labelledby="tab-practice" tabindex="-1" hidden>
+    <section class="panel fit-panel" id="panel-practice" role="tabpanel" aria-labelledby="tab-practice" tabindex="-1" hidden>
       <div class="p-subnav seg" role="group" aria-label="Practice sections">
         <button class="seg-btn active" data-pv="practice">Practice</button>
         <button class="seg-btn" data-pv="numerology">Numerology</button>
@@ -233,7 +233,7 @@
     </section>
 
     <!-- ASTRO -->
-    <section class="panel" id="panel-astro" role="tabpanel" aria-labelledby="tab-astro" tabindex="-1" hidden>
+    <section class="panel fit-panel" id="panel-astro" role="tabpanel" aria-labelledby="tab-astro" tabindex="-1" hidden>
       <p class="intro">Astro tells your day in plain words from real planet positions, with lessons on reading a chart. New saves wait here until Astro writes their tie-in.</p>
       <div id="astroToday"></div>
       <div id="astroPending"></div>
@@ -242,14 +242,14 @@
 
     <!-- MEDITATE -->
     <!-- COMPATIBILITY (compat-ui.js) -->
-    <section class="panel" id="panel-compat" role="tabpanel" aria-labelledby="tab-compat" tabindex="-1" hidden>
+    <section class="panel fit-panel" id="panel-compat" role="tabpanel" aria-labelledby="tab-compat" tabindex="-1" hidden>
       <div class="cx" id="compatBody"><p class="muted">Loading…</p></div>
     </section>
-    <section class="panel" id="panel-friends" role="tabpanel" aria-labelledby="tab-friends" tabindex="-1" hidden>
+    <section class="panel fit-panel" id="panel-friends" role="tabpanel" aria-labelledby="tab-friends" tabindex="-1" hidden>
       <div class="friends" id="friendsBody"><p class="muted">Loading…</p></div>
     </section>
 
-    <section class="panel" id="panel-meditate" role="tabpanel" aria-labelledby="tab-meditate" tabindex="-1" hidden>
+    <section class="panel fit-panel" id="panel-meditate" role="tabpanel" aria-labelledby="tab-meditate" tabindex="-1" hidden>
       <section class="meditation-session" aria-label="Meditation session timer">
          <div><h3>Settle into a session</h3><p class="muted">Choose a gentle time frame, then let the soundboard stay right here while you practise.</p></div>
          <div class="meditation-session-controls"><label for="medDuration">Session length</label><select id="medDuration"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select><button type="button" class="btn btn-gold btn-sm" id="medStart">Start</button><button type="button" class="btn btn-ghost btn-sm" id="medPause" disabled>Pause</button><button type="button" class="btn btn-ghost btn-sm" id="medReset">Reset</button></div>
@@ -297,7 +297,7 @@
   <script src="astro-learning-ui.js?v=32"></script>
   <script src="theme-layouts.js?v=5"></script>
   <script src="journal-ui.js?v=2"></script>
-  <script src="app.js?v=40"></script>
+  <script src="app.js?v=41"></script>
   <script src="practice.js?v=23"></script>
   <script src="habits.js?v=23"></script>
   <script src="settings.js?v=25"></script>
