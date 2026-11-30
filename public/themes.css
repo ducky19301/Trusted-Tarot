@@ -1010,3 +1010,11 @@ html[data-screen-layout] .seg-btn:focus-visible { outline:2px solid var(--gold-s
 @media(prefers-reduced-motion:reduce) {
   #panel-journal .page.turn-fwd, #panel-journal .page.turn-back { animation:none; }
 }
+
+/* Friends sharing: category-level, all-or-nothing controls. */
+.fr-share-categories { display:grid; gap:.65rem; margin:.8rem 0 1.2rem; }
+.fr-share-category { display:flex; align-items:center; gap:.75rem; padding:.8rem .9rem; border:1px solid var(--gold-dim); border-radius:14px; background:rgba(var(--surf-rgb),.55); cursor:pointer; }
+.fr-share-category input { width:20px; height:20px; flex:0 0 auto; accent-color:var(--gold); }
+.fr-share-category span { display:grid; gap:.15rem; }
+.fr-share-category small { color:var(--text-muted); font-size:.72rem; }
+.fr-share-category:has(input:checked) { border-color:var(--gold); background:var(--gold-faint); }
