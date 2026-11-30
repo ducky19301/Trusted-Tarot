@@ -1376,3 +1376,32 @@ html[data-theme="light"] .tj-btn.pri{color:#fff;background:linear-gradient(180de
     touch-action: pan-y;
   }
 }
+
+
+/* Meditation: keep the session tools inside the app's normal page rhythm. */
+.meditation-session {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem;
+  max-width: 900px; margin: 0 auto 1.1rem; padding: 1.15rem 1.25rem;
+  border: 1px solid var(--gold-dim); border-radius: 18px;
+  background: linear-gradient(135deg, rgba(var(--ind-rgb),.52), rgba(var(--surf-rgb),.82));
+  box-shadow: 0 12px 34px rgba(0,0,0,.22);
+}
+.meditation-session h3 { margin: 0 0 .2rem; font: 600 1.35rem var(--serif); color: var(--gold-soft); }
+.meditation-session > div:first-child p { margin: 0; max-width: 42rem; font-size: .88rem; }
+.meditation-session-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .45rem; }
+.meditation-session-controls label { width: auto; margin: 0 .25rem 0 0; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+.meditation-session-controls select { width: auto; min-width: 128px; min-height: 42px; border: 1px solid var(--gold-dim); border-radius: 999px; padding: .45rem .8rem; color: var(--text); background: rgba(var(--deep-rgb),.72); }
+.meditation-timer { grid-column: 1 / -1; justify-self: end; margin: -.2rem 0 0; color: var(--gold-soft); font: 600 1.15rem var(--serif); letter-spacing: .04em; }
+.meditate-bar { justify-content: space-between; padding: .55rem .8rem; border: 1px solid rgba(var(--acc-rgb),.14); border-radius: 14px; background: rgba(var(--surf-rgb),.42); }
+.med-frame { max-width: 900px; margin: 0 auto; }
+.med-frame iframe { height: clamp(460px, 68vh, 680px); background: #070a1c; }
+@media (max-width: 640px) {
+  .meditation-session { grid-template-columns: 1fr; gap: .75rem; padding: 1rem; }
+  .meditation-session-controls { justify-content: flex-start; }
+  .meditation-session-controls label { flex-basis: 100%; }
+  .meditation-session-controls select { flex: 1 1 100%; width: 100%; }
+  .meditation-session-controls .btn { flex: 1 1 auto; justify-content: center; }
+  .meditation-timer { justify-self: start; }
+  .meditate-bar { align-items: flex-start; flex-direction: column; }
+  .med-frame iframe { height: clamp(420px, 65svh, 600px); }
+}
