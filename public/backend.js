@@ -707,10 +707,10 @@
 
   // ---------- log out (index.html's form posted to /logout on the old server) ----------
   document.addEventListener("submit", async (e) => {
-    if (e.target && e.target.id === "logoutForm") { e.preventDefault(); await sb.auth.signOut(); try { for (const k of Object.keys(localStorage)) if (k.startsWith("tt-")) localStorage.removeItem(k); } catch (_) {} location.href = "/login"; }
+    if (e.target && e.target.id === "logoutForm") { e.preventDefault(); await sb.auth.signOut(); try { for (const k of Object.keys(localStorage)) if (k.startsWith("tt-")) localStorage.removeItem(k); } catch (_) {} location.href = "/login.html"; }
   }, true);
 
   // not signed in -> login page (keeps the place you were going, e.g. a friend invite link)
-  session().then((s) => { if (!s && !/^\/(login|signup)/.test(location.pathname)) location.replace("/login?next=" + encodeURIComponent(location.pathname + location.search + location.hash)); });
+  session().then((s) => { if (!s && !/^\/(login|signup)/.test(location.pathname)) location.replace("/login.html?next=" + encodeURIComponent(location.pathname + location.search + location.hash)); });
   window.TAROT_BACKEND = { sb, EMAIL_DOMAIN, renderShare, GET, POST };
 })();
