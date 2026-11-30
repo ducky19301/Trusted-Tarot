@@ -1018,3 +1018,10 @@ html[data-screen-layout] .seg-btn:focus-visible { outline:2px solid var(--gold-s
 .fr-share-category span { display:grid; gap:.15rem; }
 .fr-share-category small { color:var(--text-muted); font-size:.72rem; }
 .fr-share-category:has(input:checked) { border-color:var(--gold); background:var(--gold-faint); }
+
+/* Journal pages keep card meanings, reflections and writing visible without disclosure toggles. */
+#panel-journal .js-section { display:block; overflow:visible; margin:.75rem 0; padding:.7rem .85rem; border:1px solid var(--line,rgba(255,255,255,.14)); border-radius:14px; background:rgba(255,255,255,.035); }
+#panel-journal .js-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem .7rem; margin:0 0 .55rem; font-size:.94rem; font-weight:650; }
+#panel-journal .js-heading small { font-size:.7rem; font-weight:400; color:var(--muted,#aaa); }
+#panel-journal .js-content { padding:0; }
+#panel-journal .js-content textarea { width:100%; min-height:92px; }
