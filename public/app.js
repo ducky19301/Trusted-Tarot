@@ -276,7 +276,7 @@
       // Load the full birth profile once so historical journal dates can be calculated against the same natal chart.
       if (!S.birthProfile) { try { const profile = await api("/api/profile/birth"); if (profile && profile.birth) S.birthProfile = profile.birth; } catch (_) {} }
       await window.AstroUI.render(el, { name: (ME.name || "").split(" ")[0], date: localDate(), birthDate: ME.birth, fullName: ME.name, entries: S.entries, load: async () => { const h = await api("/api/astro/today"); S.astroToday = h; return h; } });
-      if (S.birthProfile) { renderJournal(); renderAstro(); }
+      if (S.birthProfile) { renderJournal(); renderAstro(); autoWeaveHistory().catch(() => {}); }
       return;
     }
     try {
@@ -1644,6 +1644,22 @@
       </section>`;
     }).join("");
     $("#astroList").innerHTML = historySummary + dayHistory;
+  }
+
+  async function autoWeaveHistory() {
+    if (!S.birthProfile || S.autoWeaving) return;
+    S.autoWeaveAttempted = S.autoWeaveAttempted || new Set();
+    const pending = S.entries.filter(day => day.cards && day.cards.some(card => !card.astro) && !S.autoWeaveAttempted.has(day.date));
+    if (!pending.length) return;
+    S.autoWeaving = true;
+    let changed = false;
+    try {
+      for (const day of pending) {
+        S.autoWeaveAttempted.add(day.date);
+        try { await api(`/api/entries/${encodeURIComponent(day.date)}/astro/auto`, { date: day.date }); changed = true; } catch (_) {}
+      }
+    } finally { S.autoWeaving = false; }
+    if (changed) await loadAll();
   }
 
   /* ---------------- meditate ---------------- */
