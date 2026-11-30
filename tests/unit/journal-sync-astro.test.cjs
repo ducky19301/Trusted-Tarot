@@ -53,9 +53,11 @@ test("personal Astro tie-ins use the saved birth profile and date-specific chart
   assert.match(journal, /astro\/auto/);
 });
 
-test("mobile journal sections collapse long card and reflection content", () => {
-  assert.match(journal, /Tap to review meanings/);
+test("journal pages keep card meanings and reflections visible without disclosure toggles", () => {
+  assert.match(journal, /Saved cards · /);
   assert.match(journal, /Reading context & reflection/);
+  assert.match(journal, /className="js-heading"/);
+  assert.doesNotMatch(journal, /<details class="js-section"/);
   assert.match(css, /\.js-section/);
 });
 

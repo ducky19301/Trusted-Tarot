@@ -18,7 +18,7 @@
     cards: [], byName: new Map(), entries: [], gaps: [], guests: [], outbox: [],
     src: "digital", count: 1, labels: "lcr", deck: [], drawn: [], saved: false, savedMine: false, todayView: "draw", homeSelected: [],
     pickSlot: 0, pickOpen: true, pickGroup: null, lastShare: null,
-    jIndex: 0, suit: "all", query: "", medLoaded: false, guestSel: null,
+    jIndex: 0, suit: "all", query: "", cardSort: "suit", medLoaded: false, guestSel: null,
   };
 
   function localDate(d = new Date()) {
@@ -276,7 +276,7 @@
       // Load the full birth profile once so historical journal dates can be calculated against the same natal chart.
       if (!S.birthProfile) { try { const profile = await api("/api/profile/birth"); if (profile && profile.birth) S.birthProfile = profile.birth; } catch (_) {} }
       await window.AstroUI.render(el, { name: (ME.name || "").split(" ")[0], date: localDate(), birthDate: ME.birth, fullName: ME.name, entries: S.entries, load: async () => { const h = await api("/api/astro/today"); S.astroToday = h; return h; } });
-      if (S.birthProfile) { renderJournal(); renderAstro(); }
+      if (S.birthProfile) { renderJournal(); renderAstro(); autoWeaveHistory().catch(() => {}); }
       return;
     }
     try {
@@ -767,6 +767,7 @@
     const el = $("#homeDeckOverlay");
     if (el) el.remove();
   }
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && $("#homeDeckOverlay")) closeHomeDeck(); });
   function ensureHomeDeck() {
     if (!Array.isArray(S.deck) || S.deck.length < S.count) S.deck = shuffle(S.cards);
   }
@@ -784,7 +785,7 @@
         <p class="hint center">78 cards are being mixed into a fresh order…</p>
       </section>`;
       document.body.appendChild(el);
-      $(".mini",el).forEach((m,i)=>{
+      $$(".mini",el).forEach((m,i)=>{
         const half=i%2?1:-1;
         m.style.setProperty("--hx",`${half*(60+Math.random()*20)}px`);
         m.style.setProperty("--hr",`${half*(6+Math.random()*6)}deg`);
@@ -813,7 +814,7 @@
         <div class="actions"><button type="button" class="btn btn-gold" id="homeFanDraw" disabled>Use selected cards</button><button type="button" class="btn btn-ghost" id="homeFanReshuffle">Shuffle again</button></div>
       </section>`;
       document.body.appendChild(el);
-      $(".home-fan-card",el).forEach(btn=>btn.addEventListener("click",()=>{
+      $$(".home-fan-card",el).forEach(btn=>btn.addEventListener("click",()=>{
         const id=btn.dataset.homeCard,at=S.homeSelected.indexOf(id);
         if(at>=0) S.homeSelected.splice(at,1);
         else if(S.homeSelected.length<S.count) S.homeSelected.push(id);
@@ -884,7 +885,7 @@
       if (modal && modal.isConnected && $("#homeDeckOverlay") === modal) closeHomeDeck();
       hint.textContent = "Shuffled · 78 cards, ready when you are.";
     } catch (error) {
-      if (modal && modal.isConnected && $("#homeDeckOverlay") === modal) closeHomeDeck();
+      closeHomeDeck();
       hint.textContent = "The shuffle couldn't finish. Please try again.";
       console.error("Home deck shuffle failed:", error);
     } finally {
@@ -1115,11 +1116,15 @@
       lockSave(true);
       const clar = (S.clar || []).map((x) => ({ id: x.card.id, orientation: x.orientation, source: drawSource(), position: clarLabel(x) }));
       const note = [intentNote(), $("#noteInput").value].filter(Boolean).join("\n");
-      const res = await api("/api/entries", { date: localDate(), cards: [...payloadCards(), ...clar], note, spreadLabels: clar.length ? null : labelsNow(), intent: S.intent && S.intent.text.trim() ? { type: S.intent.type, text: S.intent.text.trim() } : null, spread: S.spreadKey ? SPREADS[S.spreadKey].name : S.count === 3 ? `3-card (${LABELS[S.labels].join(" · ")})` : S.count === 1 ? "One card" : `${S.count} cards`, cohesive: { exclude: cohEx(localDate()) } });
+      const savedDate = localDate();
+      const res = await api("/api/entries", { date: savedDate, cards: [...payloadCards(), ...clar], note, spreadLabels: clar.length ? null : labelsNow(), intent: S.intent && S.intent.text.trim() ? { type: S.intent.type, text: S.intent.text.trim() } : null, spread: S.spreadKey ? SPREADS[S.spreadKey].name : S.count === 3 ? `3-card (${LABELS[S.labels].join(" · ")})` : S.count === 1 ? "One card" : `${S.count} cards`, cohesive: { exclude: cohEx(savedDate) } });
+      let astroStatus = "";
+      try { await api(`/api/entries/${encodeURIComponent(savedDate)}/astro/auto`, { date: savedDate }); astroStatus = " Astro tie-ins added to this entry."; }
+      catch (_) { astroStatus = " Astro tie-ins will appear when your birth details are available."; }
       S.saved = true; S.savedMine = true;
       $("#dfFull") && $(".clar-bar", $("#dfFull")) && $(".clar-bar", $("#dfFull")).remove();
       S.lastShare = S.drawn.map((d, i) => ({ name: d.card.name, orientation: d.orientation, source: drawSource(), position: posLabel(i) }));
-      setSaveStatus(!res.added.length ? "Already in today’s journal — nothing new to add." : "Saved to today’s journal." + (res.skipped.length ? ` (${res.skipped.join(", ")} was already there.)` : ""));
+      setSaveStatus((!res.added.length ? "Already in today’s journal — nothing new to add." : "Saved to today’s journal.") + (res.skipped.length ? ` (${res.skipped.join(", ")} was already there.)` : "") + astroStatus);
       $("#noteInput").value = "";
       renderReadings();
       await loadAll();
@@ -1317,7 +1322,7 @@
             <p>${esc(c.summary || "")}</p>
             <p class="sit">${esc(c.sitWith || "")}</p>
             <button type="button" class="link-btn" data-delete-personal-card data-date="${esc(day.date)}" data-index="${cardIndex}" data-name="${esc(c.name)}" data-orientation="${esc(c.orientation)}">Remove this card</button>
-            ${(() => { const k = S.cards.find((x) => x.id === c.id) || S.byName.get(String(c.name || "").toLowerCase()); return k ? infoHTML(k, c.orientation, { open: [], skip: ["sit"] }) : ""; })()}
+            ${(() => { const k = S.cards.find((x) => x.id === c.id) || S.byName.get(String(c.name || "").toLowerCase()); return k ? infoHTML(k, c.orientation, { open: ["meaning","love","work","money","advice","person","yesno","symbols","waite","older","imagehist","history","stars","spread"], skip: ["sit"] }) : ""; })()}
             <span class="label">Astro · chart weave</span>
             ${astroLine(day.date, c)}
             ${(() => { const k = S.cards.find((x) => x.id === c.id) || S.byName.get(String(c.name || "").toLowerCase()); const ties = k ? cardTies(k, c.orientation, personMe(day.date)) : []; return ties.length ? `<div class="astro-card-ties"><b>Chart + numerology links</b>${ties.map((t) => `<p>${esc(t)}</p>`).join("")}</div>` : ""; })()}
@@ -1536,23 +1541,32 @@
     const hay = (c) => [c.name, c.upright, c.reversed, ...(c.keywords ? [...(c.keywords.upright || []), ...(c.keywords.reversed || [])] : [])].join(" ").toLowerCase();
     const list = S.cards.filter((c) => (S.suit === "all" || (S.suit === "major" ? c.arcana === "major" : c.suit === S.suit)) && (!q || hay(c).includes(q)));
     const groupOrder = ["Major Arcana", "Wands", "Cups", "Swords", "Pentacles"];
-    const groups = new Map(groupOrder.map((name) => [name, []]));
-    list.forEach((card) => {
-      const group = card.arcana === "major" ? "Major Arcana" : card.suit;
-      if (groups.has(group)) groups.get(group).push(card);
-    });
-    const sections = groupOrder.filter((group) => groups.get(group).length).map((group, index) => {
-      const items = groups.get(group);
-      const tiles = items.map((c) => `<button class="tile" data-id="${c.id}"><img src="${thumbImg(c.img)}" alt="" loading="lazy" /><span>${esc(c.name)}</span></button>`).join("");
-      return `<details class="suit-group" ${q || index === 0 ? "open" : ""}><summary>${esc(group)} <span class="suit-count">${items.length}</span></summary><div class="grid suit-grid">${tiles}</div></details>`;
-    }).join("");
+    const tileHTML = (items) => items.map((c) => `<button type="button" class="tile" data-id="${c.id}" aria-label="Open ${esc(c.name)}"><img src="${thumbImg(c.img)}" alt="" loading="lazy" /><span>${esc(c.name)}</span></button>`).join("");
+    let sections = "";
+    if (S.cardSort === "name") {
+      sections = `<section class="suit-group"><h3 class="suit-heading">Alphabetical · ${list.length} cards</h3><div class="grid suit-grid">${tileHTML([...list].sort((a,b)=>a.name.localeCompare(b.name)))}</div></section>`;
+    } else {
+      const groups = new Map(groupOrder.map((name) => [name, []]));
+      list.forEach((card) => { const group = card.arcana === "major" ? "Major Arcana" : card.suit; if (groups.has(group)) groups.get(group).push(card); });
+      sections = groupOrder.filter((group) => groups.get(group).length).map((group) => {
+        const value = group === "Major Arcana" ? "major" : group;
+        const items = groups.get(group);
+        return `<section class="suit-group"><button type="button" class="suit-heading" data-suit-jump="${value}" aria-label="Show only ${esc(group)}">${esc(group)} <span class="suit-count">${items.length}</span><span class="suit-open-hint">View suit ›</span></button><div class="grid suit-grid">${tileHTML(items)}</div></section>`;
+      }).join("");
+    }
     $("#cardGrid").innerHTML = sections || `<p class="empty">No cards match “${esc(S.query)}”.</p>`;
-    $$(".tile").forEach((t) => t.addEventListener("click", () => openCard(t.dataset.id)));
+    $(".tile", $("#cardGrid")).forEach((t) => t.addEventListener("click", () => openCard(t.dataset.id)));
+    $("[data-suit-jump]", $("#cardGrid")).forEach((b) => b.addEventListener("click", () => {
+      S.suit = b.dataset.suitJump;
+      $$("#suitChips .chip").forEach((x) => x.classList.toggle("active", x.dataset.suit === S.suit));
+      renderLibrary();
+    }));
   }
   $("#resBtn").addEventListener("click", openResources);
   $("#cardSearch").addEventListener("input", (e) => { S.query = e.target.value; renderLibrary(); });
-  $$("#suitChips .chip").forEach((b) => b.addEventListener("click", () => {
-    $$("#suitChips .chip").forEach((x) => x.classList.toggle("active", x === b)); S.suit = b.dataset.suit; renderLibrary();
+  $("#cardSort").addEventListener("change", (e) => { S.cardSort = e.target.value === "name" ? "name" : "suit"; renderLibrary(); });
+  $$$("#suitChips .chip").forEach((b) => b.addEventListener("click", () => {
+    $$$("#suitChips .chip").forEach((x) => x.classList.toggle("active", x === b)); S.suit = b.dataset.suit; renderLibrary();
   }));
   function openCard(id, orient, open) {
     const c = S.cards.find((x) => x.id === id); if (!c) return;
@@ -1594,7 +1608,23 @@
     renderAstroToday();
     const pending = S.outbox.filter((o) => o.status === "pending_astro");
     $("#astroPending").innerHTML = pending.length ? `<div class="queue"><b>Waiting for Astro</b> · ${pending.map((o) => `${esc(short(o.date))}: ${o.cards.map((c) => esc(c.name) + (isRev(c.orientation) ? " (rev.)" : "")).join(", ")}`).join(" · ")}</div>` : "";
-    $("#astroList").innerHTML = sortedDays().map((day) => {
+    const history = myCardList();
+    const byCard = new Map(), bySuit = new Map();
+    let reversed = 0, major = 0;
+    history.forEach((card) => {
+      byCard.set(card.name, (byCard.get(card.name) || 0) + 1);
+      if (isRev(card.orientation)) reversed++;
+      const knowledge = S.byName.get(String(card.name || "").toLowerCase());
+      const suit = knowledge ? (knowledge.arcana === "major" ? "Major Arcana" : knowledge.suit) : null;
+      if (suit) { bySuit.set(suit, (bySuit.get(suit) || 0) + 1); if (suit === "Major Arcana") major++; }
+    });
+    const repeated = [...byCard].filter(([, count]) => count > 1).sort((a,b) => b[1]-a[1]).slice(0,4);
+    const leadingSuit = [...bySuit].sort((a,b) => b[1]-a[1])[0];
+    const historySummary = history.length ? '<section class="astro-study-block astro-history-summary"><h3>Your tarot patterns over time</h3>' +
+      '<p>Across ' + history.length + ' saved cards from ' + new Set(S.entries.map(e => e.date)).size + ' reading days, ' + major + ' were Major Arcana cards and ' + reversed + ' appeared reversed. ' + (leadingSuit ? esc(leadingSuit[0]) + ' is the most common group (' + leadingSuit[1] + ' cards). ' : '') + 'These counts show which symbols have been recurring in your journal.</p>' +
+      '<p>' + (repeated.length ? 'The cards that have returned most often are ' + repeated.map(([name,count]) => esc(name) + ' (' + count + ' times)').join(', ') + '. ' : 'No card has repeated in the saved history yet. ') + 'A repeated card can be a useful prompt to revisit its theme, notice what has changed since it last appeared, and compare the card with real events rather than treating repetition as a prediction.</p></section>' :
+      '<section class="astro-study-block astro-history-summary"><h3>Your tarot patterns over time</h3><p>Save a reading to start building a long-term picture of recurring cards, suits, Major Arcana themes and reversals here.</p></section>';
+    const dayHistory = sortedDays().map((day) => {
       const missing = day.cards.filter((c) => !c.astro).length;
       const pend = day.cards.filter((c) => !c.astro && astroPending(day.date, c.name)).length;
       const weave = weaveOf(day.notes);
@@ -1613,6 +1643,23 @@
         ${weave ? `<div class="weave">${weave}</div>` : ""}
       </section>`;
     }).join("");
+    $("#astroList").innerHTML = historySummary + dayHistory;
+  }
+
+  async function autoWeaveHistory() {
+    if (!S.birthProfile || S.autoWeaving) return;
+    S.autoWeaveAttempted = S.autoWeaveAttempted || new Set();
+    const pending = S.entries.filter(day => day.cards && day.cards.some(card => !card.astro) && !S.autoWeaveAttempted.has(day.date));
+    if (!pending.length) return;
+    S.autoWeaving = true;
+    let changed = false;
+    try {
+      for (const day of pending) {
+        S.autoWeaveAttempted.add(day.date);
+        try { await api(`/api/entries/${encodeURIComponent(day.date)}/astro/auto`, { date: day.date }); changed = true; } catch (_) {}
+      }
+    } finally { S.autoWeaving = false; }
+    if (changed) await loadAll();
   }
 
   /* ---------------- meditate ---------------- */
@@ -1770,14 +1817,30 @@
     return null;
   }
   document.addEventListener("change", async (e) => {
-    const t = e.target; if (!t.matches || !t.matches("[data-sk]")) return;
-    const kind = t.dataset.sk, ref = t.dataset.sr;
+    const t = e.target; if (!t.matches || !t.matches("[data-share-category]")) return;
+    const category = t.dataset.shareCategory;
+    const items = category === "readings"
+      ? S.entries.filter(x => x.cards && x.cards.length).map(x => ({ kind: "reading", ref: x.date }))
+        .concat(S.guests.flatMap(g => (g.readings || []).filter(r => r.cards && r.cards.length).map(r => ({ kind: "guest_reading", ref: r.id }))))
+      : category === "practice" ? (((S.practice || {}).readings || []).map(r => ({ kind: "practice", ref: r.id }))) : [];
+    if (!items.length) { t.checked = false; return; }
+    t.disabled = true;
     try {
-      if (t.checked) { const p = sharePayload(kind, ref); if (!p) throw new Error("Couldn’t find that item."); await social("share", { kind, ref, title: p.title, payload: p.payload }); }
-      else await social("unshare", { kind, ref });
+      for (const item of items) {
+        const shared = isShared(item.kind, item.ref);
+        if (t.checked && !shared) {
+          const payload = sharePayload(item.kind, item.ref);
+          if (!payload) throw new Error("One of the saved items could not be found. Refresh and try again.");
+          await social("share", { kind: item.kind, ref: item.ref, title: payload.title, payload: payload.payload });
+        } else if (!t.checked && shared) await social("unshare", { kind: item.kind, ref: item.ref });
+      }
       S.social = await social("me");
-      $$(`[data-sk="${kind}"][data-sr="${CSS.escape(ref)}"]`).forEach((x) => { x.checked = t.checked; });
-    } catch (err) { t.checked = !t.checked; alert(err.message); }
+      renderFriends();
+    } catch (err) {
+      S.social = await social("me").catch(() => S.social);
+      renderFriends();
+      alert("The category update did not finish: " + err.message);
+    } finally { t.disabled = false; }
   });
   function feedItemHTML(x) {
     const p = x.payload || {};
@@ -1792,9 +1855,14 @@
     try { S.practice = S.practice || await api("/api/practice"); } catch (_) {}
     const s = S.social, link = location.origin + "/invite/" + s.invite;
     const inv = (location.hash.match(/invite=([\w-]+)/) || [])[1];
-    const days = [...S.entries].filter((d) => d.cards && d.cards.length).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 15);
-    const greads = S.guests.flatMap((g) => (g.readings || []).filter((r) => r.cards && r.cards.length).map((r) => ({ g, r }))).sort((a, b) => b.r.date.localeCompare(a.r.date)).slice(0, 15);
-    const pr = ((S.practice || {}).readings || []).slice(-15).reverse();
+    const days = [...S.entries].filter((d) => d.cards && d.cards.length).sort((a, b) => b.date.localeCompare(a.date));
+    const greads = S.guests.flatMap((g) => (g.readings || []).filter((r) => r.cards && r.cards.length).map((r) => ({ g, r }))).sort((a, b) => b.r.date.localeCompare(a.r.date));
+    const pr = [...((S.practice || {}).readings || [])].reverse();
+    const categoryToggle = (kind, label, items) => {
+      const shared = items.filter(item => isShared(item.kind || kind, item.ref)).length;
+      const all = items.length > 0 && shared === items.length;
+      return `<label class="fr-share-category"><input type="checkbox" data-share-category="${kind}" data-shared-count="${shared}" data-total="${items.length}" ${all ? "checked" : ""} ${items.length ? "" : "disabled"} /><span><b>${label}</b><small>${shared} of ${items.length} currently shared · all or nothing</small></span></label>`;
+    };
     el.innerHTML = `
       ${inv ? `<div class="fr-invite"><p>You opened a friend invite.</p><button class="btn btn-gold btn-sm" id="frInvAccept">Accept invite</button><p class="status" id="frInvSt"></p></div>` : ""}
       <div class="fr-me"><span class="label">You are</span> <b>${esc(s.user.display)}</b> <small>@${esc(s.user.username)}</small></div>
@@ -1805,10 +1873,12 @@
       ${s.outgoing.length ? `<p class="muted">Waiting on: ${s.outgoing.map((u) => "@" + esc(u.username)).join(", ")}</p>` : ""}
       <span class="label">Friends</span>${s.friends.length ? s.friends.map((u) => `<div class="fr-row"><span><b>${esc(u.display)}</b> <small>@${esc(u.username)}</small></span><button class="link-btn" data-unf="${esc(u.username)}">Remove</button></div>`).join("") : `<p class="muted">No friends yet.</p>`}
       <h3 class="fr-h">Shared with you</h3>${feed.length ? feed.map(feedItemHTML).join("") : `<p class="muted">Nothing shared with you yet.</p>`}
-      <h3 class="fr-h">What you share</h3><p class="muted">Everything is private until you switch it on for that one item. Guest names and your notes are never shared.</p>
-      <details class="fr-pick"><summary>Your readings (${days.length})</summary>${days.map((d) => `<div class="fr-row"><span>${esc(short(d.date))} · ${esc(d.cards.map((c) => c.name).join(", "))}</span>${shareToggle("reading", d.date)}</div>`).join("") || `<p class="muted">None yet.</p>`}</details>
-      <details class="fr-pick"><summary>Readings you did for others (${greads.length})</summary>${greads.map(({ r }) => `<div class="fr-row"><span>${esc(short(r.date))} · ${esc(r.cards.map((c) => c.name).join(", "))}</span>${shareToggle("guest_reading", r.id)}</div>`).join("") || `<p class="muted">None yet.</p>`}</details>
-      <details class="fr-pick"><summary>Practice readings (${pr.length})</summary>${pr.map((r) => `<div class="fr-row"><span>${esc(short(r.date))} · ${esc(r.spreadName || "Reading")}</span>${shareToggle("practice", r.id)}</div>`).join("") || `<p class="muted">None yet.</p>`}</details>`;
+      <h3 class="fr-h">Sharing preferences</h3><p class="muted">Choose whole categories only. Turning a category on shares all saved items in that category; turning it off removes those shares. No individual dates or readings are selected.</p>
+      <div class="fr-share-categories">
+        ${categoryToggle("readings", "All readings", days.map(d => ({ kind: "reading", ref: d.date })).concat(greads.map(({ r }) => ({ kind: "guest_reading", ref: r.id }))))}
+        ${categoryToggle("practice", "Practice readings", pr.map(r => ({ ref: r.id })))}
+      </div>`;
+    $$("[data-share-category]", el).forEach(input => { input.indeterminate = Number(input.dataset.sharedCount) > 0 && Number(input.dataset.sharedCount) < Number(input.dataset.total); });
     const st = $("#frSt");
     $("#frSend").addEventListener("click", async () => { try { const r = await social("request", { username: $("#frName").value }); st.textContent = r.status === "friends" ? "You’re now friends." : r.status === "already friends" ? "You’re already friends." : "Request sent."; renderFriends(); } catch (e) { st.textContent = e.message; } });
     $("#frCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(link); st.textContent = "Invite link copied."; } catch (_) { $("#frLink").select(); document.execCommand("copy"); st.textContent = "Invite link copied."; } });

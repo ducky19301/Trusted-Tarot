@@ -43,8 +43,10 @@ test('Fool’s Journey chapters retain their previous and next story connections
     assert.equal(chapter.next, expectedNext, chapter.title + ' next');
   }
 });
-test('learning UI exposes a dedicated Fool’s Journey map', () => {
+test('learning UI exposes a dedicated Fool’s Journey map and binds every card button', () => {
   assert.equal(typeof UI.journeyHome, 'function');
+  assert.ok(learnUISource.includes('$("[data-sec]", el).forEach('));
+  assert.ok(learnUISource.includes('$("[data-jchapter]", el).forEach('));
 });
 test('sources are honest: nothing is marked read that was not', () => {
   assert.equal(L.SOURCES.greer.read, 'listed');
@@ -93,6 +95,7 @@ test('web learning overlays stay identical to the deployable public bundle', () 
 global.document = { addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; } };
 require(path.join(pub, 'learn-ui.js'));
 const UI = window.LearnUI;
+const learnUISource = fs.readFileSync(path.join(pub, 'learn-ui.js'), 'utf8');
 test('expanded astrology curriculum has complete multi-lesson topics and explained quizzes', () => {
   const ids = ['sky.planets.personal','sky.planets.social','sky.planets.outer','sky.signs.elements','sky.signs.modalities','sky.signs.individual','sky.houses.personal','sky.houses.relational','sky.aspects.major','sky.aspects.orbs','sky.whole.ruler','sky.whole.synthesis','sky.transits.cycles','sky.compatibility','sky.synastry','sky.growth','sky.numerology','sky.house-systems','sky.retrogrades','sky.dignities','sky.nodes-points'];
   for (const id of ids) {

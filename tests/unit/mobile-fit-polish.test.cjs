@@ -5,19 +5,23 @@ const path = require("node:path");
 const root = path.join(__dirname, "..", "..");
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 
-test("all mobile tabs fit the viewport; only Cards is a primary scroll area", () => {
+test("mobile tabs share a fixed shell while long Astro and meditation screens can scroll", () => {
   const css = read("public/themes.css");
   assert.match(css, /\.app\s*\{[^}]*height:\s*100dvh/s);
   const fit = css.slice(css.lastIndexOf("All-tab viewport fit"));
   assert.match(fit, /\.app > \.panel:not\(\[hidden\]\)\s*\{[^}]*overflow:\s*hidden/s);
   assert.match(fit, /\.app > #panel-cards:not\(\[hidden\]\)\s*\{[^}]*overflow-y:\s*auto/s);
   assert.match(fit, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /#panel-astro \{ overflow-x:hidden !important; overflow-y:auto !important;/);
+  assert.match(css, /#panel-meditate \{ overflow-x:hidden !important; overflow-y:auto !important;/);
 });
 
-test("card library groups the complete deck into collapsible arcana and suits", () => {
+test("card library groups the complete deck into clickable, non-collapsible suits", () => {
   const js = read("public/app.js");
-  assert.match(js, /<details class="suit-group"/);
-  assert.match(js, /<summary>\$\{esc\(group\)\}/);
+  assert.match(js, /data-suit-jump/);
+  assert.match(js, /suit-heading/);
+  assert.match(js, /cardSort/);
+  assert.doesNotMatch(js, /<details class="suit-group"/);
   assert.match(js, /groupOrder/);
 });
 
@@ -41,9 +45,9 @@ test("mobile viewport contract has a stable fallback and keeps the bottom naviga
 
 test("the service worker caches the active mobile layout stylesheet", () => {
   const sw = read("public/sw.js");
-  assert.match(sw, /\/themes\.css\?v=9/);
-  assert.match(sw, /\/themes\.css\?v=9/);
-  assert.ok(sw.includes('"/themes.css?v=9"'));
+  assert.match(sw, /\/themes\.css\?v=13/);
+  assert.match(sw, /\/themes\.css\?v=13/);
+  assert.ok(sw.includes('"/themes.css?v=13"'));
   assert.ok(sw.includes("themes" + String.fromCharCode(92) + ".css"));
 });
 

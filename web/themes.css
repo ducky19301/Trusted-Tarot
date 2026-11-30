@@ -943,3 +943,110 @@ html[data-screen-layout] .seg-btn:focus-visible { outline:2px solid var(--gold-s
   .app > .header h1 { font-size: 1.18rem !important; }
   .app > .tabs .tab { min-height: 42px; }
 }
+
+
+/* Trusted Tarot usability repair: full-height book pages, consistent scrolling, and compact secondary screens. */
+#panel-journal .book {
+  position:relative; overflow:visible; min-height:0; height:auto; max-height:none;
+  perspective:1800px; border-radius:18px;
+  box-shadow:0 14px 34px rgba(0,0,0,.16),inset 0 0 0 1px var(--gold-dim);
+}
+#panel-journal .book::before {
+  content:""; position:absolute; z-index:1; top:0; bottom:0; left:0; width:10px;
+  pointer-events:none; border-radius:18px 0 0 18px;
+  background:linear-gradient(90deg,rgba(0,0,0,.24),rgba(255,255,255,.09),transparent);
+}
+#panel-journal .page {
+  position:relative; height:auto; min-height:240px; max-height:none; overflow:visible;
+  transform-origin:left center; backface-visibility:visible; padding:clamp(1rem,3vw,2rem);
+}
+#panel-journal .page.turn-fwd { animation:ttBookForward .48s ease both; }
+#panel-journal .page.turn-back { animation:ttBookBack .48s ease both; }
+@keyframes ttBookForward { 0%{transform:rotateY(0);filter:brightness(1)} 45%{transform:rotateY(-9deg);filter:brightness(.9)} 100%{transform:rotateY(0);filter:brightness(1)} }
+@keyframes ttBookBack { 0%{transform:rotateY(0);filter:brightness(1)} 45%{transform:rotateY(9deg);filter:brightness(.9)} 100%{transform:rotateY(0);filter:brightness(1)} }
+#panel-journal .day-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:1rem; }
+#panel-journal .day-card { min-width:0; }
+#panel-journal .journal-sync, #panel-journal .coh-journal, #panel-journal .notes { min-width:0; }
+#panel-journal .astro-journal-summary { margin-block:.8rem; padding:.85rem; border:1px solid var(--gold-dim); border-radius:14px; }
+#panel-cards .card-sort { display:flex; align-items:center; gap:.45rem; font-size:.8rem; color:var(--text-muted); }
+#panel-cards .card-sort select { min-height:38px; max-width:170px; border-radius:999px; padding:.35rem .7rem; background:var(--surface); color:var(--text); border:1px solid var(--gold-dim); }
+#panel-cards .suit-group { min-width:0; margin:.75rem 0 1.1rem; }
+#panel-cards .suit-heading { display:flex; align-items:center; gap:.55rem; width:100%; min-height:44px; margin:0 0 .65rem; padding:.5rem .8rem; border:1px solid var(--gold-dim); border-radius:13px; background:rgba(var(--surf-rgb),.55); color:var(--text); text-align:left; font:600 1rem var(--sans); cursor:pointer; }
+#panel-cards .suit-heading:hover { border-color:var(--gold); background:var(--gold-faint); }
+#panel-cards .suit-open-hint { margin-left:auto; font-size:.72rem; font-weight:400; color:var(--text-muted); }
+#panel-cards .suit-count { font-size:.72rem; color:var(--text-muted); }
+#panel-guests .people { display:flex; flex-direction:column; align-items:stretch; gap:.6rem; }
+#panel-guests #peopleList { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:.45rem; min-width:0; }
+#panel-guests .add-wrap { order:2; width:100%; margin-top:.2rem; }
+#panel-guests .add-wrap summary { min-height:42px; display:flex; align-items:center; }
+#panel-astro #astroToday, #panel-astro #astroPending, #panel-astro #astroList,
+#panel-astro .astro-study-block, #panel-astro .astro-today, #panel-astro .astro-day { min-width:0; max-height:none; height:auto; overflow:visible; }
+#panel-meditate .meditate-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem; }
+#panel-meditate .meditation-session { display:grid; gap:.7rem; margin:0 0 1rem; padding:1rem; border:1px solid var(--gold-dim); border-radius:18px; background:rgba(var(--surf-rgb),.55); }
+#panel-meditate .meditation-session h3 { margin:0 0 .25rem; }
+#panel-meditate .meditation-session p { margin:0; }
+#panel-meditate .meditation-session-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+#panel-meditate .meditation-session-controls label { font-size:.8rem; color:var(--text-muted); }
+#panel-meditate .meditation-session-controls select { min-height:38px; padding:.35rem .65rem; border:1px solid var(--gold-dim); border-radius:999px; background:var(--surface); color:var(--text); }
+#panel-meditate .meditation-timer { font:600 1.1rem var(--serif); color:var(--gold-soft); }
+#panel-meditate .med-frame { min-height:320px; height:auto; overflow:visible; border-radius:16px; }
+#panel-meditate .med-frame iframe { display:block; width:100%; min-height:360px; height:480px; border:0; border-radius:14px; }
+.guest-journal-export { margin:.5rem 0 .8rem; }
+@media(max-width:640px) {
+  #panel-journal .book, #panel-journal .page { overflow:visible; max-height:none; height:auto; }
+  #panel-journal .page { padding:.9rem; }
+  #panel-journal .day-cards { grid-template-columns:minmax(0,1fr); }
+  #panel-guests .people { display:flex !important; flex-direction:column !important; align-items:stretch !important; }
+  #panel-guests #peopleList { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; overflow:visible; }
+  #panel-guests .person { width:100%; min-width:0; }
+  #panel-guests .add-wrap { width:100%; align-self:stretch; }
+  #panel-astro { overflow-x:hidden !important; overflow-y:auto !important; touch-action:pan-y; }
+  #panel-astro #astroToday, #panel-astro #astroPending, #panel-astro #astroList { overflow:visible !important; max-height:none !important; }
+  #panel-meditate { overflow-x:hidden !important; overflow-y:auto !important; touch-action:pan-y; }
+  #panel-meditate .med-frame iframe { height:420px; min-height:320px; }
+  #panel-meditate .meditation-session-controls { gap:.4rem; }
+  #panel-meditate .meditation-session-controls .btn { min-height:38px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #panel-journal .page.turn-fwd, #panel-journal .page.turn-back { animation:none; }
+}
+
+/* Friends sharing: category-level, all-or-nothing controls. */
+.fr-share-categories { display:grid; gap:.65rem; margin:.8rem 0 1.2rem; }
+.fr-share-category { display:flex; align-items:center; gap:.75rem; padding:.8rem .9rem; border:1px solid var(--gold-dim); border-radius:14px; background:rgba(var(--surf-rgb),.55); cursor:pointer; }
+.fr-share-category input { width:20px; height:20px; flex:0 0 auto; accent-color:var(--gold); }
+.fr-share-category span { display:grid; gap:.15rem; }
+.fr-share-category small { color:var(--text-muted); font-size:.72rem; }
+.fr-share-category:has(input:checked) { border-color:var(--gold); background:var(--gold-faint); }
+
+/* Journal pages keep card meanings, reflections and writing visible without disclosure toggles. */
+#panel-journal .js-section { display:block; overflow:visible; margin:.75rem 0; padding:.7rem .85rem; border:1px solid var(--line,rgba(255,255,255,.14)); border-radius:14px; background:rgba(255,255,255,.035); }
+#panel-journal .js-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem .7rem; margin:0 0 .55rem; font-size:.94rem; font-weight:650; }
+#panel-journal .js-heading small { font-size:.7rem; font-weight:400; color:var(--muted,#aaa); }
+#panel-journal .js-content { padding:0; }
+#panel-journal .js-content textarea { width:100%; min-height:92px; }
+
+
+/* Theme parity: themes may change palette and typography, never the order or layout of app sections. */
+html[data-screen-layout] #panel-today > [data-layout-part="daily-context"] { order:0 !important; }
+html[data-screen-layout] #panel-today > [data-layout-part="import-tools"] { order:1 !important; }
+html[data-screen-layout] #panel-today > [data-layout-part="saved-reading"] { order:2 !important; }
+html[data-screen-layout] #panel-today > [data-layout-part="reading-workspace"] { order:3 !important; }
+html[data-screen-layout] #panel-journal > [data-layout-part="journal-summary"] { order:0 !important; }
+html[data-screen-layout] #panel-journal > [data-layout-part="journal-insight"] { order:1 !important; }
+html[data-screen-layout] #panel-journal > [data-layout-part="journal-date-nav"] { order:2 !important; }
+html[data-screen-layout] #panel-journal > [data-layout-part="journal-pages"] { order:3 !important; }
+html[data-screen-layout] #panel-journal > [data-layout-part="journal-export"] { order:4 !important; }
+html[data-screen-layout] #panel-cards > [data-layout-part="library-tools"] { order:0 !important; }
+html[data-screen-layout] #panel-cards > [data-layout-part="card-collection"] { order:1 !important; }
+html[data-screen-layout] #panel-practice > [data-layout-part="learning-nav"] { order:0 !important; }
+html[data-screen-layout] #panel-practice > [data-layout-part="learning-content"] { order:1 !important; }
+html[data-screen-layout] #panel-astro > [data-layout-part="screen-intro"] { order:0 !important; }
+html[data-screen-layout] #panel-astro > [data-layout-part="astro-feature"] { order:1 !important; }
+html[data-screen-layout] #panel-astro > [data-layout-part="astro-pending"] { order:2 !important; }
+html[data-screen-layout] #panel-astro > [data-layout-part="astro-library"] { order:3 !important; }
+html[data-screen-layout] #panel-guests .people { order:0 !important; }
+html[data-screen-layout] #panel-guests .profile { order:1 !important; }
+html[data-screen-layout] #panel-journal .book { overflow:visible !important; height:auto !important; max-height:none !important; }
+html[data-screen-layout] #panel-meditate .med-frame { overflow:visible !important; height:auto !important; max-height:none !important; }
+html[data-screen-layout] #panel-meditate .med-frame iframe { max-height:none; }

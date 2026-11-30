@@ -61,7 +61,7 @@
       <div class="ln-secs">${list.map((s) => { const seen = Math.min((st.seen[s.id] || 0), s.cards.length); return `<button class="ln-sec ${st.mastered && st.mastered[s.id] ? "done" : ""}" data-sec="${s.id}">
         <b>${esc(s.title)}</b><small>${s.cards.length} cards${st.mastered && st.mastered[s.id] ? " · mastered ✓" : st.reviewQueue && st.reviewQueue[s.id] ? " · review due" : seen ? ` · ${seen} seen` : ""}</small><span class="ln-bar"><i style="width:${Math.round(100 * seen / s.cards.length)}%"></i></span></button>`; }).join("")}</div>
       <div class="actions"><button class="btn btn-ghost btn-sm" id="lnNotes">My notes (${st.notes.length})</button></div></section>`;
-    $("[data-sec]", el).forEach((b) => b.addEventListener("click", () => deck(el, b.dataset.sec, 0, () => home(el, area, opts))));
+    $$("[data-sec]", el).forEach((b) => b.addEventListener("click", () => deck(el, b.dataset.sec, 0, () => home(el, area, opts))));
     const journeyButton = $("#lnJourney", el);
     if (journeyButton) journeyButton.addEventListener("click", (event) => { event.preventDefault(); journeyHome(el, () => home(el, area, opts)); });
     $("#lnNotes", el).addEventListener("click", () => notes(el, () => home(el, area, opts)));
@@ -89,7 +89,7 @@
       <div class="ln-card"><b>${completed} / 22 chapters mastered</b><div class="ln-bar"><i style="width:${Math.round(100 * completed / 22)}%"></i></div><small class="muted">Complete a chapter, put the ideas together, and pass its quiz with at least 80% to mark it mastered.</small></div>
       ${groups}<div class="actions"><button class="btn btn-ghost" id="journeyNotes">My learning notes (${st.notes.length})</button></div></section>`;
     $("#journeyBack", el).addEventListener("click", back);
-    $("[data-jchapter]", el).forEach((b) => b.addEventListener("click", () => deck(el, b.dataset.jchapter, 0, () => journeyHome(el, back))));
+    $$("[data-jchapter]", el).forEach((b) => b.addEventListener("click", () => deck(el, b.dataset.jchapter, 0, () => journeyHome(el, back))));
     $("#journeyNotes", el).addEventListener("click", () => notes(el, () => journeyHome(el, back)));
     resetLearningScroll(el);
   }
@@ -295,7 +295,7 @@
         ${ans === null ? "" : `<div class="q-fb ${ans === q.answer ? "ok" : "no"}"><b>${ans === q.answer ? "Yes." : "Not this time."} Reasoning:</b> ${esc(q.why)} <button class="link-btn" id="lnSee">See card ${k} ›</button></div>
           <div class="actions"><button class="btn btn-gold" id="lnNext">${i + 1 < qs.length ? "Next ›" : "See results"}</button></div>`}</section>`;
       const h = $("#lnHint", el); if (h) h.addEventListener("click", () => { hintN++; draw(); });
-      $(".q-opt", el).forEach((b) => b.addEventListener("click", () => { ans = +b.dataset.k; if (ans === q.answer) score++; else missed.push(q); draw(); }));
+      $$(".q-opt", el).forEach((b) => b.addEventListener("click", () => { ans = +b.dataset.k; if (ans === q.answer) score++; else missed.push(q); draw(); }));
       const nx = $("#lnNext", el); if (nx) nx.addEventListener("click", () => { i++; ans = null; hintN = 0; draw(); });
       const see = $("#lnSee", el); if (see) see.addEventListener("click", () => sheet(`<span class="label">${esc(s.title)} · card ${k}</span><p>${esc(q.card.text)}</p>${srcChip(q.card.source)}`));
     };
