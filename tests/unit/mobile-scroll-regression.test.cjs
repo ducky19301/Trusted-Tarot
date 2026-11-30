@@ -26,11 +26,13 @@ test("mobile shell keeps the viewport fixed while long content gets its own touc
   assert.match(mobile, /touch-action:\s*pan-y/);
 });
 
-test("card library remains the only primary screen scroller and keeps suit groups collapsible", () => {
+test("card library scrolls independently and uses non-collapsible suit filters with simple sorting", () => {
   const css = read("public/themes.css");
   const js = read("public/app.js");
   const mobile = css.slice(css.lastIndexOf("Mobile content scrollers"));
   assert.match(mobile, /#panel-cards[^}]*overflow-y:\s*auto/s);
-  assert.match(js, /<details class="suit-group"/);
-  assert.match(js, /groupOrder/);
+  assert.match(js, /data-suit-jump/);
+  assert.match(js, /suit-heading/);
+  assert.match(js, /cardSort/);
+  assert.doesNotMatch(js, /<details class="suit-group"/);
 });
