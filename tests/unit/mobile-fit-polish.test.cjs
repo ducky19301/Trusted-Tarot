@@ -43,9 +43,9 @@ test("mobile viewport contract has a stable fallback and keeps the bottom naviga
 
 test("the service worker caches the active mobile layout stylesheet", () => {
   const sw = read("public/sw.js");
-  assert.match(sw, /\/themes\.css\?v=10/);
-  assert.match(sw, /\/themes\.css\?v=10/);
-  assert.ok(sw.includes('"/themes.css?v=10"'));
+  assert.match(sw, /\/themes\.css\?v=11/);
+  assert.match(sw, /\/themes\.css\?v=11/);
+  assert.ok(sw.includes('"/themes.css?v=11"'));
   assert.ok(sw.includes("themes" + String.fromCharCode(92) + ".css"));
 });
 
