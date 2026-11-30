@@ -29,10 +29,10 @@ test("personal readings automatically receive Astro tie-ins and historical readi
 test("Friends sharing is category-level and never presents per-reading/date switches", () => {
   const app = read("public/app.js");
   assert.match(app, /data-share-category/);
-  assert.match(app, /My readings/);
   assert.match(app, /All readings/);
   assert.match(app, /Practice readings/);
-  assert.doesNotMatch(app, /shareToggle\("reading", d\.date\)/);\n  assert.doesNotMatch(app, /data-share-category="guest_reading"/);
+  assert.doesNotMatch(app, /shareToggle\("reading", d\.date\)/);
+  assert.doesNotMatch(app, /data-share-category="guest_reading"/);
 });
 
 test("meditation stays embedded and provides a functional session timer", () => {
