@@ -1565,8 +1565,8 @@
   $("#resBtn").addEventListener("click", openResources);
   $("#cardSearch").addEventListener("input", (e) => { S.query = e.target.value; renderLibrary(); });
   $("#cardSort").addEventListener("change", (e) => { S.cardSort = e.target.value === "name" ? "name" : "suit"; renderLibrary(); });
-  $$$("#suitChips .chip").forEach((b) => b.addEventListener("click", () => {
-    $$$("#suitChips .chip").forEach((x) => x.classList.toggle("active", x === b)); S.suit = b.dataset.suit; renderLibrary();
+  $("#suitChips .chip").forEach((b) => b.addEventListener("click", () => {
+    $("#suitChips .chip").forEach((x) => x.classList.toggle("active", x === b)); S.suit = b.dataset.suit; renderLibrary();
   }));
   function openCard(id, orient, open) {
     const c = S.cards.find((x) => x.id === id); if (!c) return;
