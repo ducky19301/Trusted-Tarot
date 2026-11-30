@@ -150,7 +150,7 @@
     let res;
     try { res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: path === "/api/cards" ? "default" : "no-store" }); }
     catch (_) { throw new NetDrop("offline"); }
-    if (res.status === 401) { location.href = "/login?next=" + encodeURIComponent(location.pathname + location.search + location.hash); throw new Error("Please log in again"); }
+    if (res.status === 401) { location.href = "/login.html?next=" + encodeURIComponent(location.pathname + location.search + location.hash); throw new Error("Please log in again"); }
     const ct = res.headers.get("content-type") || "";
     if (res.headers.get("ngrok-error-code") || !ct.includes("json") || res.status === 502 || res.status === 503 || res.status === 504) throw new NetDrop("bad gateway"); // ngrok offline / warning page
     const data = await res.json().catch(() => { throw new NetDrop("bad json"); });
