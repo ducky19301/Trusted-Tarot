@@ -295,7 +295,7 @@
         ${ans === null ? "" : `<div class="q-fb ${ans === q.answer ? "ok" : "no"}"><b>${ans === q.answer ? "Yes." : "Not this time."} Reasoning:</b> ${esc(q.why)} <button class="link-btn" id="lnSee">See card ${k} ›</button></div>
           <div class="actions"><button class="btn btn-gold" id="lnNext">${i + 1 < qs.length ? "Next ›" : "See results"}</button></div>`}</section>`;
       const h = $("#lnHint", el); if (h) h.addEventListener("click", () => { hintN++; draw(); });
-      $(".q-opt", el).forEach((b) => b.addEventListener("click", () => { ans = +b.dataset.k; if (ans === q.answer) score++; else missed.push(q); draw(); }));
+      $$(".q-opt", el).forEach((b) => b.addEventListener("click", () => { ans = +b.dataset.k; if (ans === q.answer) score++; else missed.push(q); draw(); }));
       const nx = $("#lnNext", el); if (nx) nx.addEventListener("click", () => { i++; ans = null; hintN = 0; draw(); });
       const see = $("#lnSee", el); if (see) see.addEventListener("click", () => sheet(`<span class="label">${esc(s.title)} · card ${k}</span><p>${esc(q.card.text)}</p>${srcChip(q.card.source)}`));
     };
