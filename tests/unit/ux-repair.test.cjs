@@ -50,3 +50,20 @@ test("new web overlays and deployable public assets are byte-for-byte synchroniz
     assert.equal(read("web/" + file), read("public/" + file), file + " differs between web and public");
   }
 });
+
+
+test("guest add-person control is separated from the saved people list", () => {
+  const css = read("public/themes.css");
+  assert.match(css, /#panel-guests \.people \{ display:flex; flex-direction:column;/);
+  assert.match(css, /#panel-guests \.add-wrap \{ order:2;/);
+});
+
+test("theme changes preserve the same screen order across all themes", () => {
+  const css = read("public/themes.css");
+  for (const rule of [
+    /html\[data-screen-layout\] #panel-journal > \[data-layout-part="journal-pages"\] \{ order:3 !important; \}/,
+    /html\[data-screen-layout\] #panel-astro > \[data-layout-part="astro-library"\] \{ order:3 !important; \}/,
+    /html\[data-screen-layout\] #panel-practice > \[data-layout-part="learning-nav"\] \{ order:0 !important; \}/,
+    /html\[data-screen-layout\] #panel-journal \.book \{ overflow:visible !important;/
+  ]) assert.match(css, rule);
+});
