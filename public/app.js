@@ -1844,7 +1844,7 @@
     const categoryToggle = (kind, label, items) => {
       const shared = items.filter(item => isShared(kind, item.ref)).length;
       const all = items.length > 0 && shared === items.length;
-      return `<label class="fr-share-category"><input type="checkbox" data-share-category="${kind}" ${all ? "checked" : ""} ${items.length ? "" : "disabled"} /><span><b>${label}</b><small>${shared} of ${items.length} currently shared · all or nothing</small></span></label>`;
+      return `<label class="fr-share-category"><input type="checkbox" data-share-category="${kind}" data-shared-count="${shared}" data-total="${items.length}" ${all ? "checked" : ""} ${items.length ? "" : "disabled"} /><span><b>${label}</b><small>${shared} of ${items.length} currently shared · all or nothing</small></span></label>`;
     };
     el.innerHTML = `
       ${inv ? `<div class="fr-invite"><p>You opened a friend invite.</p><button class="btn btn-gold btn-sm" id="frInvAccept">Accept invite</button><p class="status" id="frInvSt"></p></div>` : ""}
@@ -1856,12 +1856,13 @@
       ${s.outgoing.length ? `<p class="muted">Waiting on: ${s.outgoing.map((u) => "@" + esc(u.username)).join(", ")}</p>` : ""}
       <span class="label">Friends</span>${s.friends.length ? s.friends.map((u) => `<div class="fr-row"><span><b>${esc(u.display)}</b> <small>@${esc(u.username)}</small></span><button class="link-btn" data-unf="${esc(u.username)}">Remove</button></div>`).join("") : `<p class="muted">No friends yet.</p>`}
       <h3 class="fr-h">Shared with you</h3>${feed.length ? feed.map(feedItemHTML).join("") : `<p class="muted">Nothing shared with you yet.</p>`}
-      <h3 class="fr-h">Sharing preferences</h3><p class="muted">Choose whole categories only. Turning a category on shares all current and future items in that category; turning it off removes the category’s existing shares. No individual dates or readings are selected.</p>
+      <h3 class="fr-h">Sharing preferences</h3><p class="muted">Choose whole categories only. Turning a category on shares all saved items in that category; turning it off removes those shares. No individual dates or readings are selected.</p>
       <div class="fr-share-categories">
         ${categoryToggle("reading", "My readings", days.map(d => ({ ref: d.date })))}
         ${categoryToggle("guest_reading", "Readings for other people", greads.map(({ r }) => ({ ref: r.id })))}
         ${categoryToggle("practice", "Practice readings", pr.map(r => ({ ref: r.id })))}
       </div>`;
+    $("[data-share-category]", el).forEach(input => { input.indeterminate = Number(input.dataset.sharedCount) > 0 && Number(input.dataset.sharedCount) < Number(input.dataset.total); });
     const st = $("#frSt");
     $("#frSend").addEventListener("click", async () => { try { const r = await social("request", { username: $("#frName").value }); st.textContent = r.status === "friends" ? "You’re now friends." : r.status === "already friends" ? "You’re already friends." : "Request sent."; renderFriends(); } catch (e) { st.textContent = e.message; } });
     $("#frCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(link); st.textContent = "Invite link copied."; } catch (_) { $("#frLink").select(); document.execCommand("copy"); st.textContent = "Invite link copied."; } });
