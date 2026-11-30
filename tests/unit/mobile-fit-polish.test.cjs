@@ -14,10 +14,12 @@ test("all mobile tabs fit the viewport; only Cards is a primary scroll area", ()
   assert.match(fit, /env\(safe-area-inset-bottom\)/);
 });
 
-test("card library groups the complete deck into collapsible arcana and suits", () => {
+test("card library groups the complete deck into clickable, non-collapsible suits", () => {
   const js = read("public/app.js");
-  assert.match(js, /<details class="suit-group"/);
-  assert.match(js, /<summary>\$\{esc\(group\)\}/);
+  assert.match(js, /data-suit-jump/);
+  assert.match(js, /suit-heading/);
+  assert.match(js, /cardSort/);
+  assert.doesNotMatch(js, /<details class="suit-group"/);
   assert.match(js, /groupOrder/);
 });
 
