@@ -9,25 +9,25 @@
     wrap.className = "journal-sync";
     wrap.dataset.journalSync = "1";
     wrap.innerHTML = `
-      <details class="js-section" open>
-        <summary><span>✎ Personal journal</span><small>Synced to your account</small></summary>
+      <section class="js-section">
+        <h4 class="js-heading"><span>✎ Personal journal</span><small>Synced to your account</small></h4>
         <div class="js-content">
           <textarea data-journal-text maxlength="12000" rows="4" placeholder="What happened? What did you notice, feel, decide, or learn?"></textarea>
           <div class="js-actions"><span class="js-status" aria-live="polite">Saved entries sync across your signed-in devices.</span><button class="btn btn-gold btn-sm" type="button" data-journal-save>Save entry</button></div>
         </div>
-      </details>
-      <details class="js-section">
-        <summary><span>✦ Complete Astro tie-ins</span><small>Personal chart + transits + cards</small></summary>
+      </section>
+      <section class="js-section">
+        <h4 class="js-heading"><span>✦ Complete Astro tie-ins</span><small>Personal chart + transits + cards</small></h4>
         <div class="js-content"><p>Calculate the sky for this reading date, connect it to your saved birth chart, and add a reflection note to each card. This is symbolic reflection, not prediction.</p><button class="btn btn-ghost btn-sm" type="button" data-astro-build>Generate tie-ins for this day</button><span class="js-status" data-astro-status aria-live="polite"></span></div>
-      </details>
-      <details class="js-section">
-        <summary><span>Reading notes & context</span><small>Intentions, spread, and original notes</small></summary>
+      </section>
+      <section class="js-section">
+        <h4 class="js-heading"><span>Reading notes & context</span><small>Intentions, spread, and original notes</small></h4>
         <div class="js-content"><p class="js-notes"></p></div>
-      </details>`;
-        const cards = page.querySelector(".day-cards");
-    if (cards) { const fold=document.createElement("details"); fold.className="js-section"; fold.innerHTML=`<summary><span>Saved cards · ${day.cards.length}</span><small>Tap to review meanings</small></summary>`; cards.parentNode.insertBefore(fold,cards); fold.appendChild(cards); }
+      </section>`;
+    const cards = page.querySelector(".day-cards");
+    if (cards) { const heading=document.createElement("h4"); heading.className="js-heading"; heading.textContent="Saved cards · " + day.cards.length; cards.parentNode.insertBefore(heading,cards); }
     const longBits=[page.querySelector(".astro-journal-summary"),page.querySelector(".coh-journal"),...page.querySelectorAll(".notes"),page.querySelector(".j-share")].filter(Boolean);
-    if(longBits.length){const fold=document.createElement("details");fold.className="js-section";fold.innerHTML=`<summary><span>Reading context & reflection</span><small>Astro, notes, and card connections</small></summary>`;longBits[0].parentNode.insertBefore(fold,longBits[0]);longBits.forEach(node=>fold.appendChild(node));}
+    if(longBits.length){const section=document.createElement("section");section.className="js-section";const heading=document.createElement("h4");heading.className="js-heading";heading.textContent="Reading context & reflection";section.appendChild(heading);longBits[0].parentNode.insertBefore(section,longBits[0]);longBits.forEach(node=>section.appendChild(node));}
     page.appendChild(wrap);
     const field=wrap.querySelector("[data-journal-text]"), status=wrap.querySelector(".js-status");
     field.value=day.journal || "";
