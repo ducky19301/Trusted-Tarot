@@ -1322,7 +1322,7 @@
             <p>${esc(c.summary || "")}</p>
             <p class="sit">${esc(c.sitWith || "")}</p>
             <button type="button" class="link-btn" data-delete-personal-card data-date="${esc(day.date)}" data-index="${cardIndex}" data-name="${esc(c.name)}" data-orientation="${esc(c.orientation)}">Remove this card</button>
-            ${(() => { const k = S.cards.find((x) => x.id === c.id) || S.byName.get(String(c.name || "").toLowerCase()); return k ? infoHTML(k, c.orientation, { open: [], skip: ["sit"] }) : ""; })()}
+            ${(() => { const k = S.cards.find((x) => x.id === c.id) || S.byName.get(String(c.name || "").toLowerCase()); return k ? infoHTML(k, c.orientation, { open: ["meaning","love","work","money","advice","person","yesno","symbols","waite","older","imagehist","history","stars","spread"], skip: ["sit"] }) : ""; })()}
             <span class="label">Astro · chart weave</span>
             ${astroLine(day.date, c)}
             ${(() => { const k = S.cards.find((x) => x.id === c.id) || S.byName.get(String(c.name || "").toLowerCase()); const ties = k ? cardTies(k, c.orientation, personMe(day.date)) : []; return ties.length ? `<div class="astro-card-ties"><b>Chart + numerology links</b>${ties.map((t) => `<p>${esc(t)}</p>`).join("")}</div>` : ""; })()}
