@@ -21,3 +21,7 @@ Same app and screens as v16, with no server to babysit.
   * `fake_rest.py`: offline REST stand-in for sb_bot.
 
 Deploy order: run the schema, turn off email confirmation, fill in `public/config.js` (and `web/config.js`), run `migrate_import.py`, push, and let Cloudflare deploy from `public/`.
+
+## Cloudflare Pages preview
+
+The browser app is deployed as a static Pages site from `public/` (no custom Worker entry point or Worker runtime is required for page rendering). Supabase remains the data/auth backend used by the browser app. The Pages project uses the `fix/trusted-tarot-full-ux-repair` branch as its temporary production branch while the UX repair is reviewed; switch it to `main` after merging the changes.
