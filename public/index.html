@@ -255,17 +255,12 @@
          <div class="meditation-session-controls"><label for="medDuration">Session length</label><select id="medDuration"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select><button type="button" class="btn btn-gold btn-sm" id="medStart">Start</button><button type="button" class="btn btn-ghost btn-sm" id="medPause" disabled>Pause</button><button type="button" class="btn btn-ghost btn-sm" id="medReset">Reset</button></div>
          <p class="meditation-timer" id="medTimer" role="status" aria-live="polite">10:00 · Ready when you are</p>
        </section>
-       <div class="meditate-bar">
-        <div class="seg seg-sm" role="group" aria-label="Meditation view">
-          <button class="seg-btn active" data-med="natalie-tones.html">Natalie’s tones</button>
-          <button class="seg-btn" data-med="index.html">Full soundboard</button>
-        </div>
-        <a class="open-link" id="medOpen" href="/meditate/natalie-tones.html" target="_blank" rel="noopener">Open soundboard in new tab ↗</a>
+      <div id="medSoundboard" aria-label="Meditation soundboard">
+        <p class="meditation-audio-status" id="medAudioStatus" role="status" aria-live="polite">Choose a tone to begin. Use headphones for binaural audio.</p>
+        <div class="meditation-volume"><label for="medVolume">Volume</label><input id="medVolume" type="range" min="0" max="1" step="0.01" value="0.35"><button type="button" class="btn btn-ghost btn-sm meditation-stop" id="medStop">Stop sound</button></div>
+        <section class="meditation-tone-section"><h3>Brainwave tones</h3><p class="muted">Binaural beats use a slightly different tone in each ear. Headphones recommended.</p><div class="meditation-tone-grid" id="medBrainwaves"></div></section>
+        <section class="meditation-tone-section"><h3>Solfeggio and single tones</h3><p class="muted">Simple continuous tones for quiet focus or relaxation.</p><div class="meditation-tone-grid" id="medSolfeggio"></div></section>
       </div>
-      <div class="med-frame">
-        <iframe id="medFrame" title="Meditation Bot" allow="autoplay; fullscreen" loading="lazy"></iframe>
-      </div>
-      <p class="hint">From Meditation Bot · sound keeps playing while this tab is open</p>
     </section>
 
     <footer class="footer">Public-domain Rider–Waite–Smith artwork · For reflection, not prediction
