@@ -1818,20 +1818,21 @@
   }
   document.addEventListener("change", async (e) => {
     const t = e.target; if (!t.matches || !t.matches("[data-share-category]")) return;
-    const kind = t.dataset.shareCategory;
-    const refs = kind === "reading" ? S.entries.filter(x => x.cards && x.cards.length).map(x => x.date)
-      : kind === "guest_reading" ? S.guests.flatMap(g => (g.readings || []).filter(r => r.cards && r.cards.length).map(r => r.id))
-      : kind === "practice" ? (((S.practice || {}).readings || []).map(r => r.id)) : [];
-    if (!refs.length) { t.checked = false; return; }
+    const category = t.dataset.shareCategory;
+    const items = category === "readings"
+      ? S.entries.filter(x => x.cards && x.cards.length).map(x => ({ kind: "reading", ref: x.date }))
+        .concat(S.guests.flatMap(g => (g.readings || []).filter(r => r.cards && r.cards.length).map(r => ({ kind: "guest_reading", ref: r.id }))))
+      : category === "practice" ? (((S.practice || {}).readings || []).map(r => ({ kind: "practice", ref: r.id }))) : [];
+    if (!items.length) { t.checked = false; return; }
     t.disabled = true;
     try {
-      for (const ref of refs) {
-        const shared = isShared(kind, ref);
+      for (const item of items) {
+        const shared = isShared(item.kind, item.ref);
         if (t.checked && !shared) {
-          const payload = sharePayload(kind, ref);
+          const payload = sharePayload(item.kind, item.ref);
           if (!payload) throw new Error("One of the saved items could not be found. Refresh and try again.");
-          await social("share", { kind, ref, title: payload.title, payload: payload.payload });
-        } else if (!t.checked && shared) await social("unshare", { kind, ref });
+          await social("share", { kind: item.kind, ref: item.ref, title: payload.title, payload: payload.payload });
+        } else if (!t.checked && shared) await social("unshare", { kind: item.kind, ref: item.ref });
       }
       S.social = await social("me");
       renderFriends();
@@ -1858,7 +1859,7 @@
     const greads = S.guests.flatMap((g) => (g.readings || []).filter((r) => r.cards && r.cards.length).map((r) => ({ g, r }))).sort((a, b) => b.r.date.localeCompare(a.r.date));
     const pr = [...((S.practice || {}).readings || [])].reverse();
     const categoryToggle = (kind, label, items) => {
-      const shared = items.filter(item => isShared(kind, item.ref)).length;
+      const shared = items.filter(item => isShared(item.kind || kind, item.ref)).length;
       const all = items.length > 0 && shared === items.length;
       return `<label class="fr-share-category"><input type="checkbox" data-share-category="${kind}" data-shared-count="${shared}" data-total="${items.length}" ${all ? "checked" : ""} ${items.length ? "" : "disabled"} /><span><b>${label}</b><small>${shared} of ${items.length} currently shared · all or nothing</small></span></label>`;
     };
@@ -1874,8 +1875,8 @@
       <h3 class="fr-h">Shared with you</h3>${feed.length ? feed.map(feedItemHTML).join("") : `<p class="muted">Nothing shared with you yet.</p>`}
       <h3 class="fr-h">Sharing preferences</h3><p class="muted">Choose whole categories only. Turning a category on shares all saved items in that category; turning it off removes those shares. No individual dates or readings are selected.</p>
       <div class="fr-share-categories">
-        ${categoryToggle("reading", "My readings", days.map(d => ({ ref: d.date })))}
-        ${categoryToggle("guest_reading", "Readings for other people", greads.map(({ r }) => ({ ref: r.id })))}
+        ${categoryToggle("readings", "All readings", days.map(d => ({ kind: "reading", ref: d.date })).concat(greads.map(({ r }) => ({ kind: "guest_reading", ref: r.id }))))}
+        ${}
         ${categoryToggle("practice", "Practice readings", pr.map(r => ({ ref: r.id })))}
       </div>`;
     $("[data-share-category]", el).forEach(input => { input.indeterminate = Number(input.dataset.sharedCount) > 0 && Number(input.dataset.sharedCount) < Number(input.dataset.total); });
