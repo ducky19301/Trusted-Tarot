@@ -1780,14 +1780,29 @@
     return null;
   }
   document.addEventListener("change", async (e) => {
-    const t = e.target; if (!t.matches || !t.matches("[data-sk]")) return;
-    const kind = t.dataset.sk, ref = t.dataset.sr;
+    const t = e.target; if (!t.matches || !t.matches("[data-share-category]")) return;
+    const kind = t.dataset.shareCategory;
+    const refs = kind === "reading" ? S.entries.filter(x => x.cards && x.cards.length).map(x => x.date)
+      : kind === "guest_reading" ? S.guests.flatMap(g => (g.readings || []).filter(r => r.cards && r.cards.length).map(r => r.id))
+      : kind === "practice" ? (((S.practice || {}).readings || []).map(r => r.id)) : [];
+    if (!refs.length) { t.checked = false; return; }
+    t.disabled = true;
     try {
-      if (t.checked) { const p = sharePayload(kind, ref); if (!p) throw new Error("Couldn’t find that item."); await social("share", { kind, ref, title: p.title, payload: p.payload }); }
-      else await social("unshare", { kind, ref });
+      for (const ref of refs) {
+        const shared = isShared(kind, ref);
+        if (t.checked && !shared) {
+          const payload = sharePayload(kind, ref);
+          if (!payload) throw new Error("One of the saved items could not be found. Refresh and try again.");
+          await social("share", { kind, ref, title: payload.title, payload: payload.payload });
+        } else if (!t.checked && shared) await social("unshare", { kind, ref });
+      }
       S.social = await social("me");
-      $$(`[data-sk="${kind}"][data-sr="${CSS.escape(ref)}"]`).forEach((x) => { x.checked = t.checked; });
-    } catch (err) { t.checked = !t.checked; alert(err.message); }
+      renderFriends();
+    } catch (err) {
+      S.social = await social("me").catch(() => S.social);
+      renderFriends();
+      alert("The category update did not finish: " + err.message);
+    } finally { t.disabled = false; }
   });
   function feedItemHTML(x) {
     const p = x.payload || {};
@@ -1802,9 +1817,14 @@
     try { S.practice = S.practice || await api("/api/practice"); } catch (_) {}
     const s = S.social, link = location.origin + "/invite/" + s.invite;
     const inv = (location.hash.match(/invite=([\w-]+)/) || [])[1];
-    const days = [...S.entries].filter((d) => d.cards && d.cards.length).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 15);
-    const greads = S.guests.flatMap((g) => (g.readings || []).filter((r) => r.cards && r.cards.length).map((r) => ({ g, r }))).sort((a, b) => b.r.date.localeCompare(a.r.date)).slice(0, 15);
-    const pr = ((S.practice || {}).readings || []).slice(-15).reverse();
+    const days = [...S.entries].filter((d) => d.cards && d.cards.length).sort((a, b) => b.date.localeCompare(a.date));
+    const greads = S.guests.flatMap((g) => (g.readings || []).filter((r) => r.cards && r.cards.length).map((r) => ({ g, r }))).sort((a, b) => b.r.date.localeCompare(a.r.date));
+    const pr = [...((S.practice || {}).readings || [])].reverse();
+    const categoryToggle = (kind, label, items) => {
+      const shared = items.filter(item => isShared(kind, item.ref)).length;
+      const all = items.length > 0 && shared === items.length;
+      return `<label class="fr-share-category"><input type="checkbox" data-share-category="${kind}" ${all ? "checked" : ""} ${items.length ? "" : "disabled"} /><span><b>${label}</b><small>${shared} of ${items.length} currently shared · all or nothing</small></span></label>`;
+    };
     el.innerHTML = `
       ${inv ? `<div class="fr-invite"><p>You opened a friend invite.</p><button class="btn btn-gold btn-sm" id="frInvAccept">Accept invite</button><p class="status" id="frInvSt"></p></div>` : ""}
       <div class="fr-me"><span class="label">You are</span> <b>${esc(s.user.display)}</b> <small>@${esc(s.user.username)}</small></div>
@@ -1815,10 +1835,12 @@
       ${s.outgoing.length ? `<p class="muted">Waiting on: ${s.outgoing.map((u) => "@" + esc(u.username)).join(", ")}</p>` : ""}
       <span class="label">Friends</span>${s.friends.length ? s.friends.map((u) => `<div class="fr-row"><span><b>${esc(u.display)}</b> <small>@${esc(u.username)}</small></span><button class="link-btn" data-unf="${esc(u.username)}">Remove</button></div>`).join("") : `<p class="muted">No friends yet.</p>`}
       <h3 class="fr-h">Shared with you</h3>${feed.length ? feed.map(feedItemHTML).join("") : `<p class="muted">Nothing shared with you yet.</p>`}
-      <h3 class="fr-h">What you share</h3><p class="muted">Everything is private until you switch it on for that one item. Guest names and your notes are never shared.</p>
-      <details class="fr-pick"><summary>Your readings (${days.length})</summary>${days.map((d) => `<div class="fr-row"><span>${esc(short(d.date))} · ${esc(d.cards.map((c) => c.name).join(", "))}</span>${shareToggle("reading", d.date)}</div>`).join("") || `<p class="muted">None yet.</p>`}</details>
-      <details class="fr-pick"><summary>Readings you did for others (${greads.length})</summary>${greads.map(({ r }) => `<div class="fr-row"><span>${esc(short(r.date))} · ${esc(r.cards.map((c) => c.name).join(", "))}</span>${shareToggle("guest_reading", r.id)}</div>`).join("") || `<p class="muted">None yet.</p>`}</details>
-      <details class="fr-pick"><summary>Practice readings (${pr.length})</summary>${pr.map((r) => `<div class="fr-row"><span>${esc(short(r.date))} · ${esc(r.spreadName || "Reading")}</span>${shareToggle("practice", r.id)}</div>`).join("") || `<p class="muted">None yet.</p>`}</details>`;
+      <h3 class="fr-h">Sharing preferences</h3><p class="muted">Choose whole categories only. Turning a category on shares all current and future items in that category; turning it off removes the category’s existing shares. No individual dates or readings are selected.</p>
+      <div class="fr-share-categories">
+        ${categoryToggle("reading", "My readings", days.map(d => ({ ref: d.date })))}
+        ${categoryToggle("guest_reading", "Readings for other people", greads.map(({ r }) => ({ ref: r.id })))}
+        ${categoryToggle("practice", "Practice readings", pr.map(r => ({ ref: r.id })))}
+      </div>`;
     const st = $("#frSt");
     $("#frSend").addEventListener("click", async () => { try { const r = await social("request", { username: $("#frName").value }); st.textContent = r.status === "friends" ? "You’re now friends." : r.status === "already friends" ? "You’re already friends." : "Request sent."; renderFriends(); } catch (e) { st.textContent = e.message; } });
     $("#frCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(link); st.textContent = "Invite link copied."; } catch (_) { $("#frLink").select(); document.execCommand("copy"); st.textContent = "Invite link copied."; } });
