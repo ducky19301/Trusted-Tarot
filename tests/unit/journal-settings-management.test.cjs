@@ -11,7 +11,7 @@ const css = fs.readFileSync(path.join(root, "public/app.css"), "utf8");
 test("Personal reading deletion is managed from Settings, not the journal page", () => {
   const journal = app.slice(app.indexOf("function renderJournal()"), app.indexOf("function showDay("));
   assert.doesNotMatch(journal, /data-delete-personal-reading/);
-  assert.match(settings, /data-delete-reading/);
+  assert.match(settings, /data-delete-entry/);
 });
 
 test("Settings exposes a confirmed account deletion action", () => {
@@ -20,5 +20,5 @@ test("Settings exposes a confirmed account deletion action", () => {
 });
 
 test("Journal has a dedicated touch scroll surface on mobile", () => {
-  assert.match(css, /#panel-journal[^{}]*overflow-y:\s*auto|#panel-journal[\s\S]{0,700}overflow-y:\s*auto/);
+  assert.match(html, /body class="fit-shell"/);\n  assert.match(html, /div class="app fit-shell"/);\n  assert.match(html, /id="panel-journal"[^>]*class="panel fit-panel"|class="panel fit-panel" id="panel-journal"/);\n  assert.match(css, /\.panel\.fit-panel[^{]*\{[^}]*overflow-y:auto/);
 });
