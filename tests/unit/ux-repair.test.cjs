@@ -30,9 +30,9 @@ test("Friends sharing is category-level and never presents per-reading/date swit
   const app = read("public/app.js");
   assert.match(app, /data-share-category/);
   assert.match(app, /My readings/);
-  assert.match(app, /Readings for other people/);
+  assert.match(app, /All readings/);
   assert.match(app, /Practice readings/);
-  assert.doesNotMatch(app, /shareToggle\("reading", d\.date\)/);
+  assert.doesNotMatch(app, /shareToggle\("reading", d\.date\)/);\n  assert.doesNotMatch(app, /data-share-category="guest_reading"/);
 });
 
 test("meditation stays embedded and provides a functional session timer", () => {
