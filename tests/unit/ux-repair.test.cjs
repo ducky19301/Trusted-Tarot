@@ -42,9 +42,10 @@ test("meditation stays embedded and provides a functional session timer", () => 
   assert.match(html, /id="medSoundboard"/);
   assert.match(html, /id="medBrainwaves"/);
   assert.match(html, /id="medSolfeggio"/);
-  assert.match(timer, /setInterval\(tick, 250\)/);
+  assert.match(timer, /setInterval\(tick,250\)/);
   assert.match(timer, /Session complete/);
-  assert.match(css, /#panel-meditate \.med-frame iframe/);
+  assert.match(css, /#panel-meditate \.meditation-session/);
+  assert.match(css, /#panel-meditate \.meditation-tone-grid/);
 });
 
 test("new web overlays and deployable public assets are byte-for-byte synchronized", () => {
