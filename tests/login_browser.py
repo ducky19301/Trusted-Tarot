@@ -34,7 +34,7 @@ def open_probe(page):
     ))
 
 def install_mock(context):
-    context.add_init_script("localStorage.setItem('mock-sb-db', " + json.dumps(json.dumps(DB)) + ");")
+    context.add_init_script("if (!localStorage.getItem('mock-sb-db')) localStorage.setItem('mock-sb-db', " + json.dumps(json.dumps(DB)) + ");")
     context.route("**/vendor/supabase.js*", lambda route: route.fulfill(
         status=200, content_type="text/javascript", body=MOCK
     ))
