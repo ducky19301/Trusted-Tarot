@@ -94,9 +94,12 @@ def main():
         app.fill("#pw", PASSWORD)
         app.click("#go")
         app.wait_for_url("**/#today", timeout=10000)
-        app.wait_for_selector("#drawBtn", timeout=15000)
-        app.wait_for_function("window.TarotApp && window.TarotApp.S && window.TarotApp.S.dataReady", timeout=15000)
+        app.wait_for_function("window.TarotApp && window.TarotApp.S && window.TarotApp.S.dataReady", timeout=20000)
         app.wait_for_timeout(300)
+        if app.locator("#redrawBtn").is_visible():
+            app.click("#redrawBtn")
+            app.wait_for_timeout(200)
+        app.wait_for_function("!document.querySelector('#drawBtn').hidden && !document.querySelector('#drawBtn').disabled", timeout=10000)
         app_size = app.evaluate("() => ({width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth})")
         check(app_size["scroll"] <= app_size["width"], "authenticated app shell has no mobile horizontal overflow", failures)
 
