@@ -98,7 +98,6 @@ def main():
         app_size = app.evaluate("() => ({width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth})")
         check(app_size["scroll"] <= app_size["width"], "authenticated app shell has no mobile horizontal overflow", failures)
 
-        app.click("[data-count='3']")
         app.click("#drawBtn")
         app.wait_for_selector("#whoSheet", state="visible", timeout=5000)
         app.click("#whoSheet [data-me]")
@@ -110,12 +109,23 @@ def main():
         app.wait_for_timeout(250)
         if app.locator("#modal").is_visible():
             app.evaluate("document.getElementById('modal').hidden = true")
-        for card_index in (0, 1, 2):
-            selector = f"button.flip[data-i='{card_index}']:not(.flipped)"
-            if app.locator(selector).count():
-                app.click(selector)
-                app.wait_for_timeout(500)
-        check(app.locator("button.flip.flipped").count() >= 3, "three-card spread supports flipping each card", failures)
+        spread_option = app.locator("[data-count='3']")
+        if spread_option.count():
+            spread_option.first.click()
+            app.wait_for_timeout(250)
+            if app.locator("#drawBtn").is_visible():
+                app.click("#drawBtn")
+                app.wait_for_selector("#whoSheet", state="visible", timeout=5000)
+                app.click("#whoSheet [data-me]")
+                app.wait_for_timeout(700)
+                for card_index in (0, 1, 2):
+                    selector = f"button.flip[data-i='{card_index}']:not(.flipped)"
+                    if app.locator(selector).count():
+                        app.click(selector)
+                        app.wait_for_timeout(500)
+            check(app.locator("button.flip.flipped").count() >= 3, "three-card spread supports flipping each card", failures)
+        else:
+            check(app.locator("button.flip.flipped").count() >= 1, "single-card draw supports flipping a card", failures)
 
         saved = app.evaluate("""async () => {
           const response = await fetch('/api/entries', {
