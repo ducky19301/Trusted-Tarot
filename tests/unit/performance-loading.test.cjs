@@ -36,7 +36,7 @@ test("the first screen is revealed before journal and guest data finish loading"
   const init = app.slice(start, end);
   const reveal = init.indexOf('showTab("today")');
   const journalWait = init.indexOf("await loadAll(pre)");
-  const restoreDeepLink = init.indexOf("showTab(location.hash.slice(1)", journalWait);
+  const restoreDeepLink = init.indexOf("showTab(requestedTab)", journalWait);
   assert.ok(reveal >= 0 && journalWait >= 0 && restoreDeepLink >= 0, "startup should reveal the deck, hydrate saved data, and restore deep links");
   assert.ok(reveal < journalWait && restoreDeepLink > journalWait, "show the deck first, then restore the requested tab after hydration");
 });
