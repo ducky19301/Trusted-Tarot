@@ -96,7 +96,16 @@ def main():
         app.wait_for_url("**/#today", timeout=10000)
         app.wait_for_function("window.TarotApp && window.TarotApp.S && window.TarotApp.S.dataReady", timeout=20000)
         app.wait_for_timeout(300)
-        if app.locator("#redrawBtn").is_visible():
+        draw_state = app.evaluate("""() => {
+          const s = window.TarotApp.S;
+          return {drawn:s.drawn.length, cards:s.cards.length, todayView:s.todayView, source:s.src,
+            todayDrawHidden:document.querySelector('#todayDraw').hidden,
+            digitalControlsHidden:document.querySelector('#digitalControls').hidden,
+            drawHidden:document.querySelector('#drawBtn').hidden,
+            redrawHidden:document.querySelector('#redrawBtn').hidden, hash:location.hash};
+        }""")
+        print("APP DRAW STATE", draw_state, flush=True)
+        if draw_state["redrawHidden"] is False:
             app.click("#redrawBtn")
             app.wait_for_timeout(200)
         app.wait_for_function("!document.querySelector('#drawBtn').hidden && !document.querySelector('#drawBtn').disabled", timeout=10000)
