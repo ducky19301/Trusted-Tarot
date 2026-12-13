@@ -1050,3 +1050,43 @@ html[data-screen-layout] #panel-guests .profile { order:1 !important; }
 html[data-screen-layout] #panel-journal .book { overflow:visible !important; height:auto !important; max-height:none !important; }
 html[data-screen-layout] #panel-meditate .med-frame { overflow:visible !important; height:auto !important; max-height:none !important; }
 html[data-screen-layout] #panel-meditate .med-frame iframe { max-height:none; }
+
+
+/* Journal: a real, touch-friendly scroll surface. Keep the app shell fixed, not the reading. */
+@media (max-width:640px) {
+  .app > #panel-journal:not([hidden]) {
+    display:block !important; flex:1 1 0 !important; min-height:0 !important;
+    height:auto !important; max-height:none !important; overflow-x:hidden !important;
+    overflow-y:auto !important; overscroll-behavior-y:contain !important;
+    -webkit-overflow-scrolling:touch !important; touch-action:pan-y !important;
+    padding-bottom:calc(1.5rem + env(safe-area-inset-bottom)) !important;
+  }
+  #panel-journal .book, #panel-journal #jPage {
+    display:block; height:auto !important; max-height:none !important;
+    min-height:0; overflow:visible !important; flex:0 0 auto !important;
+  }
+  #panel-journal .day-cards, #panel-journal .day-card,
+  #panel-journal .notes, #panel-journal .astro-journal-summary { min-height:0; }
+  #panel-journal .journal-bar { position:sticky; top:0; z-index:5; background:var(--bg-deep); padding:.35rem 0; }
+}
+/* Meditation is one integrated screen, not a nested website. */
+#panel-meditate .meditate-bar, #panel-meditate .med-frame, #panel-meditate > .hint { display:none !important; }
+#panel-meditate .meditation-session { margin-bottom:1rem; }
+#panel-meditate .meditation-tone-section { margin:1rem 0; }
+#panel-meditate .meditation-tone-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:.65rem; }
+#panel-meditate .meditation-tone {
+  display:flex; flex-direction:column; align-items:flex-start; gap:.2rem; width:100%;
+  min-height:78px; padding:.85rem 1rem; border:1px solid var(--gold-dim);
+  border-radius:16px; background:var(--panel); color:var(--text); text-align:left;
+}
+#panel-meditate .meditation-tone small { color:var(--text-muted); }
+#panel-meditate .meditation-tone[aria-pressed="true"] { border-color:var(--gold); background:rgba(var(--acc-rgb),.14); }
+#panel-meditate .meditation-audio-status { margin:.6rem 0; color:var(--text-muted); font-size:.85rem; }
+#panel-meditate .meditation-volume { display:flex; align-items:center; gap:.7rem; margin:.8rem 0; }
+#panel-meditate .meditation-volume input { flex:1; min-width:0; }
+#panel-meditate .meditation-stop { min-height:40px; }
+.tj-reading-row { display:flex; align-items:center; justify-content:space-between; gap:.8rem; padding:.65rem 0; border-bottom:1px solid var(--gold-dim); }
+.tj-reading-row > div { min-width:0; display:flex; flex-direction:column; gap:.2rem; }
+.tj-reading-row small { color:var(--text-muted); overflow-wrap:anywhere; }
+.tj-danger { border-color:rgba(220,90,90,.45) !important; color:#ef9999 !important; }
+.tj-account-danger { border:1px solid rgba(220,90,90,.35); border-radius:14px; padding:1rem; }
