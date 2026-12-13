@@ -84,6 +84,68 @@ def main():
         check(page.locator("#signed-in").is_visible(), "existing session skips the login form and resumes the destination", failures)
         mobile.close()
 
+        # Exercise the real static app shell with the same synthetic auth/storage boundary.
+        app_context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        install_mock(app_context)
+        app = app_context.new_page()
+        app.goto(BASE + "/login?next=%2F%23today")
+        app.fill("#un", "browser_test")
+        app.fill("#pw", PASSWORD)
+        app.click("#go")
+        app.wait_for_url("**/#today", timeout=10000)
+        app.wait_for_selector("#drawBtn", timeout=15000)
+        app.wait_for_timeout(800)
+        app_size = app.evaluate("() => ({width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth})")
+        check(app_size["scroll"] <= app_size["width"], "authenticated app shell has no mobile horizontal overflow", failures)
+
+        app.click("[data-count='3']")
+        app.click("#drawBtn")
+        app.wait_for_selector("#whoSheet", state="visible", timeout=5000)
+        app.click("#whoSheet [data-me]")
+        app.wait_for_timeout(900)
+        app.click("button.flip[data-i='0']")
+        app.wait_for_timeout(1000)
+        check(app.locator("#modal").is_visible(), "first card flip opens its reading detail", failures)
+        app.keyboard.press("Escape")
+        app.wait_for_timeout(250)
+        if app.locator("#modal").is_visible():
+            app.evaluate("document.getElementById('modal').hidden = true")
+        for card_index in (0, 1, 2):
+            selector = f"button.flip[data-i='{card_index}']:not(.flipped)"
+            if app.locator(selector).count():
+                app.click(selector)
+                app.wait_for_timeout(500)
+        check(app.locator("button.flip.flipped").count() >= 3, "three-card spread supports flipping each card", failures)
+
+        saved = app.evaluate("""async () => {
+          const response = await fetch('/api/entries', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({
+              cards: [{id:'ar00', orientation:'upright'}],
+              spreadLabels: ['Past'], note: 'Browser persistence check'
+            })
+          });
+          const payload = await response.json();
+          const entries = await (await fetch('/api/entries')).json();
+          return {status: response.status, payload, entries};
+        }""")
+        check(saved["status"] == 200 and any(
+            e.get("notes") == "Browser persistence check" and e.get("cards")
+            for e in saved["entries"]
+        ), "journal entry saves through the app backend", failures)
+        app.reload()
+        app.wait_for_selector("#drawBtn", timeout=15000)
+        persisted = app.evaluate("""async () => {
+          const entries = await (await fetch('/api/entries')).json();
+          return entries.some(e => e.notes === 'Browser persistence check' &&
+                                   (e.cards || []).some(c => c.name === 'The Fool'));
+        }""")
+        check(persisted, "journal entry remains after a full page reload", failures)
+        app.evaluate("location.hash='journal'")
+        app.wait_for_timeout(900)
+        check(app.locator("#panel-journal").is_visible(), "Journal tab opens after saved data is reloaded", failures)
+        app_context.close()
+
         signup_context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         install_mock(signup_context)
         signup = signup_context.new_page()
