@@ -39,3 +39,12 @@ test("the first screen is revealed before journal and guest data finish loading"
   assert.ok(reveal >= 0 && journalWait >= 0, "startup should reveal the selected screen and load saved data");
   assert.ok(reveal < journalWait, "the selected screen should appear before slower journal/history requests finish");
 });
+
+test("the service worker cache version and shell URLs match the current app assets", () => {
+  const sw = fs.readFileSync(path.join(__dirname, "../../public/sw.js"), "utf8");
+  assert.match(sw, /const VERSION = "tarot-shell-v40"/);
+  assert.match(html, /app\.js\?v=42/);
+  assert.match(sw, /"\/app\.js\?v=42"/);
+  assert.match(html, /themes\.css\?v=14/);
+  assert.match(sw, /"\/themes\.css\?v=14"/);
+});
