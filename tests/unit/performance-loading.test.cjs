@@ -1,0 +1,29 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const html = fs.readFileSync(path.join(__dirname, "../../public/index.html"), "utf8");
+
+test("the main app keeps its tiny appearance bootstrap synchronous", () => {
+  const match = html.match(/<script\s+src="appearance\.js[^"]*"[^>]*><\/script>/i);
+  assert.ok(match, "appearance.js should remain in the head for early theme setup");
+  assert.doesNotMatch(match[0], /\bdefer\b|\basync\b/i);
+});
+
+test("all footer application scripts are deferred without changing their order", () => {
+  const footer = html.slice(html.indexOf('<datalist id="cardNames">'));
+  const tags = [...footer.matchAll(/<script\b[^>]*src="([^"]+)"[^>]*><\/script>/gi)].map(m => ({
+    tag: m[0],
+    src: m[1].split("?")[0]
+  }));
+  assert.ok(tags.length > 15, "expected the full application script bundle");
+  for (const script of tags) {
+    assert.match(script.tag, /\bdefer\b/i, `${script.src} should not block HTML parsing`);
+  }
+  const sources = tags.map(x => x.src);
+  assert.equal(new Set(sources).size, sources.length, "a script should only be loaded once");
+  assert.ok(sources.indexOf("backend.js") < sources.indexOf("app.js"), "backend must load before app.js");
+  assert.ok(sources.indexOf("app.js") < sources.indexOf("practice.js"), "app.js must load before practice.js");
+  assert.ok(sources.indexOf("compat.js") < sources.indexOf("compat-ui.js"), "compatibility dependencies must keep their order");
+});
