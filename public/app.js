@@ -1904,6 +1904,7 @@
 
   async function init() {
     const params = new URLSearchParams(location.search);
+    const requestedTab = location.hash.slice(1) || params.get("tab") || "today";
     await loadMe();
     const pre = fetchAll();                        // journal data loads alongside the deck
     pre.catch(() => {});
@@ -1917,11 +1918,12 @@
     resetDraw(); renderLibrary();
     // Reveal the selected screen as soon as the card deck is ready. Journal, guest and
     // history hydration continues in parallel so a slow Supabase response cannot hold the whole app hostage.
-    showTab(location.hash.slice(1) || params.get("tab") || "today");
+    showTab("today");
     await loadAll(pre);
     S.dataReady = true;
     if (!todaysEntry()) S.todayView = "draw";
     renderSavedToday(); renderReadings();
+    showTab(requestedTab);
     moonBanner();
     social("me").then((m) => { S.social = m; renderJournal(); renderGuestsTab(); }).catch(() => {});
     if (S.acct && !S.acct.owner && ME.birth) api("/api/astro/today").then((h) => { S.astroToday = h; syncSign(); }).catch(() => {});
