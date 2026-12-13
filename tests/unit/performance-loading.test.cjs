@@ -27,3 +27,15 @@ test("all footer application scripts are deferred without changing their order",
   assert.ok(sources.indexOf("app.js") < sources.indexOf("practice.js"), "app.js must load before practice.js");
   assert.ok(sources.indexOf("compat.js") < sources.indexOf("compat-ui.js"), "compatibility dependencies must keep their order");
 });
+
+test("the first screen is revealed before journal and guest data finish loading", () => {
+  const app = fs.readFileSync(path.join(__dirname, "../../public/app.js"), "utf8");
+  const start = app.indexOf("async function init()");
+  const end = app.indexOf("\n  }\n  init().catch", start);
+  assert.ok(start >= 0 && end > start, "could find the app initialization function");
+  const init = app.slice(start, end);
+  const reveal = init.indexOf("showTab(location.hash.slice(1)");
+  const journalWait = init.indexOf("await loadAll(pre)");
+  assert.ok(reveal >= 0 && journalWait >= 0, "startup should reveal the selected screen and load saved data");
+  assert.ok(reveal < journalWait, "the selected screen should appear before slower journal/history requests finish");
+});
