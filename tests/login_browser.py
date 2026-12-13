@@ -87,6 +87,7 @@ def main():
         # Exercise the real static app shell with the same synthetic auth/storage boundary.
         app_context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         install_mock(app_context)
+        app_context.add_init_script("try { if (!localStorage.getItem('tt.habits.v1')) localStorage.setItem('tt.habits.v1', JSON.stringify({popup:{on:false}, awardPopups:false})); } catch (_) {}")
         app = app_context.new_page()
         app.goto(BASE + "/login?next=%2F%23today")
         app.fill("#un", "browser_test")
@@ -94,7 +95,8 @@ def main():
         app.click("#go")
         app.wait_for_url("**/#today", timeout=10000)
         app.wait_for_selector("#drawBtn", timeout=15000)
-        app.wait_for_timeout(800)
+        app.wait_for_function("window.TarotApp && window.TarotApp.S && window.TarotApp.S.dataReady", timeout=15000)
+        app.wait_for_timeout(300)
         app_size = app.evaluate("() => ({width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth})")
         check(app_size["scroll"] <= app_size["width"], "authenticated app shell has no mobile horizontal overflow", failures)
 
