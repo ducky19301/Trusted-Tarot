@@ -39,7 +39,9 @@ test("meditation stays embedded and provides a functional session timer", () => 
   const html = read("public/index.html"), timer = read("public/meditation-controls.js"), css = read("public/themes.css");
   assert.match(html, /id="medStart"/);
   assert.match(html, /meditation-controls\.js/);
-  assert.match(html, /Open soundboard in new tab/);
+  assert.match(html, /id="medSoundboard"/);
+  assert.match(html, /id="medBrainwaves"/);
+  assert.match(html, /id="medSolfeggio"/);
   assert.match(timer, /setInterval\(tick, 250\)/);
   assert.match(timer, /Session complete/);
   assert.match(css, /#panel-meditate \.med-frame iframe/);
