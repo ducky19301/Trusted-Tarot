@@ -18,7 +18,7 @@
     cards: [], byName: new Map(), entries: [], gaps: [], guests: [], outbox: [],
     src: "digital", count: 1, labels: "lcr", deck: [], drawn: [], saved: false, savedMine: false, todayView: "draw", homeSelected: [],
     pickSlot: 0, pickOpen: true, pickGroup: null, lastShare: null,
-    jIndex: 0, suit: "all", query: "", cardSort: "suit", medLoaded: false, guestSel: null,
+    jIndex: 0, suit: "all", query: "", cardSort: "suit", medLoaded: false, guestSel: null, dataReady: false,
   };
 
   function localDate(d = new Date()) {
@@ -268,13 +268,22 @@
       show("numerology", `Numerology for ${localDate()}`, text);
     });
   }
+  async function ensureBirthProfile() {
+    if (S.birthProfile) return S.birthProfile;
+    if (!S.birthProfilePromise) {
+      S.birthProfilePromise = api("/api/profile/birth")
+        .then((profile) => { S.birthProfile = profile && profile.birth ? profile.birth : null; return S.birthProfile; })
+        .catch(() => null);
+    }
+    return S.birthProfilePromise;
+  }
   async function renderAstroToday() {
     const el = $("#astroToday"); if (!el) return;
     if (el.dataset.date === localDate() && el.innerHTML) return;
     el.dataset.date = localDate();
     if (window.AstroUI && window.HoroscopeStory) {
       // Load the full birth profile once so historical journal dates can be calculated against the same natal chart.
-      if (!S.birthProfile) { try { const profile = await api("/api/profile/birth"); if (profile && profile.birth) S.birthProfile = profile.birth; } catch (_) {} }
+      await ensureBirthProfile();
       await window.AstroUI.render(el, { name: (ME.name || "").split(" ")[0], date: localDate(), birthDate: ME.birth, fullName: ME.name, entries: S.entries, load: async () => { const h = await api("/api/astro/today"); S.astroToday = h; return h; } });
       if (S.birthProfile) { renderJournal(); renderAstro(); autoWeaveHistory().catch(() => {}); }
       return;
@@ -750,8 +759,8 @@
     readings.innerHTML = shown.map(([d, i]) => readingHTML(d, i)).join("");
     readMore.hidden = !shown.length;
     const complete = S.drawn.length === S.count && S.drawn.every((d) => d.card && d.flipped);
-    saveBox.hidden = !complete;
-    $("#saveMineBtn").disabled = $("#saveGuestBtn").disabled = S.saved;
+    saveBox.hidden = !complete || !S.dataReady;
+    $("#saveMineBtn").disabled = $("#saveGuestBtn").disabled = S.saved || !S.dataReady;
     $("#saveMineBtn").textContent = S.saved && S.savedMine ? "Saved ✓" : S.count > 1 ? "Save as my cards" : "Save as my card";
     $("#shareRow").hidden = !(S.saved && S.savedMine);
     updateDrawButtons();
@@ -1204,6 +1213,7 @@
   const photoPicker = PhotoPicker([$("#photoCamera"), $("#photoPick")], $("#photoThumbs"), (l) => { $("#savePhotoBtn").disabled = !l.length; });
   $("#savePhotoBtn").addEventListener("click", async () => {
     const st = $("#photoStatus"); st.classList.remove("err");
+    if (!S.dataReady) { st.textContent = "Your saved readings are still loading. Try again in a moment."; return; }
     const unknown = photoTags.unknown();
     if (unknown.length) { st.textContent = `Not a card name: ${unknown.join(", ")} — pick from the list or remove it.`; st.classList.add("err"); return; }
     try {
@@ -1310,7 +1320,7 @@
     const n = day.cards.length;
     $("#jPage").innerHTML = `
       <h2 class="page-date">${esc(fmtDate(day.date))}</h2>
-      <div class="actions" style="justify-content:flex-end"><button type="button" class="btn btn-ghost btn-sm" data-delete-personal-reading="${esc(day.date)}">Delete reading</button></div>
+      
       <p class="page-sub">${n} card${n === 1 ? "" : "s"} · ${esc([...new Set(day.cards.map((c) => c.source || "draw"))].join(" · "))}</p>
       ${(() => { const nm=ME.birth?numerology(ME.birth,null,day.date):null, pd=nm&&nm.rows.find(r=>r.label==="Personal Day"), current=S.astroToday&&S.astroToday.date===day.date?S.astroToday:null, historic=S.birthProfile&&window.TarotAstro?window.TarotAstro.run(S.birthProfile,day.date):current; return pd?`<div class="astro-journal-summary"><b>Astro + numerology · Personal Day ${pd.n}</b><p>Life Path ${nm.lp}: ${esc(NUM_MEAN[nm.lp]||"")}. Personal Day: ${esc(pd.meaning)}.</p>${historic&&historic.moon?`<p>Moon in ${esc(historic.moon.sign)} · ${esc(historic.moon.phase)}.</p>`:""}${historic&&historic.aspects&&historic.aspects.length?`<p>Transits: ${historic.aspects.slice(0,2).map(x=>`${esc(x.transit)} ${esc(x.aspect)} natal ${esc(x.natal)} · ${x.orb}°`).join(" · ")}.</p>`:""}<p class="muted">Reflection: where did these themes appear in your choices, relationships or daily routines?</p></div>`:""; })()}
       <div class="day-cards">${day.cards.map((c, cardIndex) => `
@@ -1336,6 +1346,7 @@
     wireCohPicker($("#jPage"), day.date, renderJournal);
     const chip = $(".date-chip.active"); if (chip && !$("#panel-journal").hidden) chip.scrollIntoView({ block: "nearest", inline: "center" });
   }
+  document.addEventListener("tarot:reading-deleted", () => { loadAll().catch(() => {}); });
   function showDay(i) {
     const dir = i > S.jIndex ? "turn-fwd" : "turn-back";
     S.jIndex = i; renderJournal();
@@ -1662,9 +1673,7 @@
     if (changed) await loadAll();
   }
 
-  /* ---------------- meditate ---------------- */
-  function setMed(file) { $("#medFrame").src = "/meditate/" + file; $("#medOpen").href = "/meditate/" + file; }
-  $$("[data-med]").forEach((b) => b.addEventListener("click", () => { segSelect(b.parentElement, b); setMed(b.dataset.med); S.medLoaded = true; }));
+  /* Meditation audio is rendered directly in the tab by meditation-controls.js. */
 
   /* ---------------- load ---------------- */
   const fetchAll = () => Promise.all([api("/api/entries"), api("/api/gaps"), api("/api/guests"), api("/api/outbox")]);
@@ -1672,6 +1681,8 @@
     const [entries, gaps, guests, outbox] = await (pre || fetchAll());
     Object.assign(S, { entries, gaps, guests, outbox });
     renderRecap(); renderGaps(); renderJournal(); renderAstro(); renderGuestsTab(); renderSavedToday();
+    // Keep Astro and the journal in sync after every load, not only the first time Astro is opened.
+    ensureBirthProfile().then((birth) => { if (birth) autoWeaveHistory().catch(() => {}); });
   }
   document.addEventListener("tarot:reading-imported", () => { loadAll().catch(() => {}); });
 
@@ -1893,6 +1904,7 @@
 
   async function init() {
     const params = new URLSearchParams(location.search);
+    const requestedTab = location.hash.slice(1) || params.get("tab") || "today";
     await loadMe();
     const pre = fetchAll();                        // journal data loads alongside the deck
     pre.catch(() => {});
@@ -1904,8 +1916,14 @@
     const wantsDraw = ["demo", "src", "pick"].some((k) => params.has(k)) || params.get("today") === "draw";
     S.todayView = wantsDraw ? "draw" : "saved";
     resetDraw(); renderLibrary();
+    // Reveal the selected screen as soon as the card deck is ready. Journal, guest and
+    // history hydration continues in parallel so a slow Supabase response cannot hold the whole app hostage.
+    showTab("today");
     await loadAll(pre);
+    S.dataReady = true;
     if (!todaysEntry()) S.todayView = "draw";
+    renderSavedToday(); renderReadings();
+    showTab(requestedTab);
     moonBanner();
     social("me").then((m) => { S.social = m; renderJournal(); renderGuestsTab(); }).catch(() => {});
     if (S.acct && !S.acct.owner && ME.birth) api("/api/astro/today").then((h) => { S.astroToday = h; syncSign(); }).catch(() => {});
@@ -1915,7 +1933,6 @@
     // ?demo=1|3[&labels=ppf]  ?src=physical&pick=cu09:reversed  ?src=photo  ?card=ar17[&o=reversed&open=love,waite]  ?guest=<slug>
     // ?today=draw (skip the saved-card view)  ?more=1 (open the phone "More" menu)  Deep links: /#today or /?tab=today
     if (params.get("guest")) { const g = S.guests.find((x) => x.slug === params.get("guest") || x.id === params.get("guest")); if (g) { S.guestSel = g.id; renderGuestsTab(); } }
-    showTab(location.hash.slice(1) || params.get("tab") || "today");
     if (params.get("demo")) {
       const n = params.get("demo") === "3" ? 3 : 1;
       $(`[data-count="${n}"]`).click();
