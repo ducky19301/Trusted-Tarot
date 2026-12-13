@@ -18,7 +18,7 @@
     cards: [], byName: new Map(), entries: [], gaps: [], guests: [], outbox: [],
     src: "digital", count: 1, labels: "lcr", deck: [], drawn: [], saved: false, savedMine: false, todayView: "draw", homeSelected: [],
     pickSlot: 0, pickOpen: true, pickGroup: null, lastShare: null,
-    jIndex: 0, suit: "all", query: "", cardSort: "suit", medLoaded: false, guestSel: null,
+    jIndex: 0, suit: "all", query: "", cardSort: "suit", medLoaded: false, guestSel: null, dataReady: false,
   };
 
   function localDate(d = new Date()) {
@@ -759,8 +759,8 @@
     readings.innerHTML = shown.map(([d, i]) => readingHTML(d, i)).join("");
     readMore.hidden = !shown.length;
     const complete = S.drawn.length === S.count && S.drawn.every((d) => d.card && d.flipped);
-    saveBox.hidden = !complete;
-    $("#saveMineBtn").disabled = $("#saveGuestBtn").disabled = S.saved;
+    saveBox.hidden = !complete || !S.dataReady;
+    $("#saveMineBtn").disabled = $("#saveGuestBtn").disabled = S.saved || !S.dataReady;
     $("#saveMineBtn").textContent = S.saved && S.savedMine ? "Saved ✓" : S.count > 1 ? "Save as my cards" : "Save as my card";
     $("#shareRow").hidden = !(S.saved && S.savedMine);
     updateDrawButtons();
@@ -1213,6 +1213,7 @@
   const photoPicker = PhotoPicker([$("#photoCamera"), $("#photoPick")], $("#photoThumbs"), (l) => { $("#savePhotoBtn").disabled = !l.length; });
   $("#savePhotoBtn").addEventListener("click", async () => {
     const st = $("#photoStatus"); st.classList.remove("err");
+    if (!S.dataReady) { st.textContent = "Your saved readings are still loading. Try again in a moment."; return; }
     const unknown = photoTags.unknown();
     if (unknown.length) { st.textContent = `Not a card name: ${unknown.join(", ")} — pick from the list or remove it.`; st.classList.add("err"); return; }
     try {
@@ -1903,6 +1904,7 @@
 
   async function init() {
     const params = new URLSearchParams(location.search);
+    const requestedTab = location.hash.slice(1) || params.get("tab") || "today";
     await loadMe();
     const pre = fetchAll();                        // journal data loads alongside the deck
     pre.catch(() => {});
@@ -1914,8 +1916,14 @@
     const wantsDraw = ["demo", "src", "pick"].some((k) => params.has(k)) || params.get("today") === "draw";
     S.todayView = wantsDraw ? "draw" : "saved";
     resetDraw(); renderLibrary();
+    // Reveal the selected screen as soon as the card deck is ready. Journal, guest and
+    // history hydration continues in parallel so a slow Supabase response cannot hold the whole app hostage.
+    showTab("today");
     await loadAll(pre);
+    S.dataReady = true;
     if (!todaysEntry()) S.todayView = "draw";
+    renderSavedToday(); renderReadings();
+    showTab(requestedTab);
     moonBanner();
     social("me").then((m) => { S.social = m; renderJournal(); renderGuestsTab(); }).catch(() => {});
     if (S.acct && !S.acct.owner && ME.birth) api("/api/astro/today").then((h) => { S.astroToday = h; syncSign(); }).catch(() => {});
@@ -1925,7 +1933,6 @@
     // ?demo=1|3[&labels=ppf]  ?src=physical&pick=cu09:reversed  ?src=photo  ?card=ar17[&o=reversed&open=love,waite]  ?guest=<slug>
     // ?today=draw (skip the saved-card view)  ?more=1 (open the phone "More" menu)  Deep links: /#today or /?tab=today
     if (params.get("guest")) { const g = S.guests.find((x) => x.slug === params.get("guest") || x.id === params.get("guest")); if (g) { S.guestSel = g.id; renderGuestsTab(); } }
-    showTab(location.hash.slice(1) || params.get("tab") || "today");
     if (params.get("demo")) {
       const n = params.get("demo") === "3" ? 3 : 1;
       $(`[data-count="${n}"]`).click();
