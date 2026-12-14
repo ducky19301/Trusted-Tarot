@@ -85,7 +85,7 @@ def main():
         mobile.close()
 
         # Exercise the real static app shell with the same synthetic auth/storage boundary.
-        app_context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        app_context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, service_workers="block")
         install_mock(app_context)
         app_context.add_init_script("try { if (!localStorage.getItem('tt.habits.v1')) localStorage.setItem('tt.habits.v1', JSON.stringify({popup:{on:false}, awardPopups:false})); } catch (_) {}")
         app = app_context.new_page()
@@ -95,10 +95,7 @@ def main():
         app.click("#go")
         app.wait_for_url("**/#today", timeout=10000)
         app.wait_for_function('window.TarotApp && window.TarotApp.S && window.TarotApp.S.dataReady', timeout=20000)
-        state_probe = "() => ({href:location.href, title:document.title, readyState:document.readyState, hasApp:!!window.TarotApp, hasState:!!(window.TarotApp && window.TarotApp.S), dataReady:!!(window.TarotApp && window.TarotApp.S && window.TarotApp.S.dataReady)})"
-        print("APP STATE WHEN READY", app.evaluate(state_probe), flush=True)
         app.wait_for_timeout(300)
-        print("APP STATE AFTER 300MS", app.evaluate(state_probe), flush=True)
         draw_state = app.evaluate("""() => {
           const s = window.TarotApp.S;
           return {drawn:s.drawn.length, cards:s.cards.length, todayView:s.todayView, source:s.src,
