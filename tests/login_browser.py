@@ -94,8 +94,11 @@ def main():
         app.fill("#pw", PASSWORD)
         app.click("#go")
         app.wait_for_url("**/#today", timeout=10000)
-        app.wait_for_function('window.TarotApp && window.window.TarotApp.S && window.window.TarotApp.S.dataReady', timeout=20000)
+        app.wait_for_function('window.TarotApp && window.TarotApp.S && window.TarotApp.S.dataReady', timeout=20000)
+        state_probe = "() => ({href:location.href, title:document.title, readyState:document.readyState, hasApp:!!window.TarotApp, hasState:!!(window.TarotApp && window.TarotApp.S), dataReady:!!(window.TarotApp && window.TarotApp.S && window.TarotApp.S.dataReady)})"
+        print("APP STATE WHEN READY", app.evaluate(state_probe), flush=True)
         app.wait_for_timeout(300)
+        print("APP STATE AFTER 300MS", app.evaluate(state_probe), flush=True)
         draw_state = app.evaluate("""() => {
           const s = window.TarotApp.S;
           return {drawn:s.drawn.length, cards:s.cards.length, todayView:s.todayView, source:s.src,
