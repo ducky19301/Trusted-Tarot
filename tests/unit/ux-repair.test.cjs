@@ -35,14 +35,18 @@ test("Friends sharing is category-level and never presents per-reading/date swit
   assert.doesNotMatch(app, /data-share-category="guest_reading"/);
 });
 
-test("meditation stays embedded and provides a functional session timer", () => {
+test("meditation is integrated and provides working timer and soundboard controls", () => {
   const html = read("public/index.html"), timer = read("public/meditation-controls.js"), css = read("public/themes.css");
   assert.match(html, /id="medStart"/);
-  assert.match(html, /meditation-controls\.js/);
-  assert.match(html, /Open soundboard in new tab/);
-  assert.match(timer, /setInterval\(tick, 250\)/);
-  assert.match(timer, /Session complete/);
-  assert.match(css, /#panel-meditate \.med-frame iframe/);
+  assert.match(html, /id="medBrainwaves"/);
+  assert.match(html, /id="medSolfeggio"/);
+  assert.ok(html.includes("meditation-controls.js"));
+  assert.ok(timer.includes("setInterval(tick,250)"));
+  assert.ok(timer.includes("Session complete"));
+  assert.ok(timer.includes("render(brain,brainwaves)"));
+  assert.ok(timer.includes("render(sol,tones)"));
+  assert.ok(css.includes(".meditation-tone-grid"));
+  assert.ok(css.includes(".meditation-tone"));
 });
 
 test("new web overlays and deployable public assets are byte-for-byte synchronized", () => {
