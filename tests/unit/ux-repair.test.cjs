@@ -40,13 +40,13 @@ test("meditation is integrated and provides working timer and soundboard control
   assert.match(html, /id="medStart"/);
   assert.match(html, /id="medBrainwaves"/);
   assert.match(html, /id="medSolfeggio"/);
-  assert.match(html, /meditation-controls\\.js/);
-  assert.match(timer, /setInterval\\(tick, 250\\)/);
+  assert.match(html, /meditation-controls\.js/);
+  assert.match(timer, /setInterval\(tick, 250\)/);
   assert.match(timer, /Session complete/);
-  assert.match(timer, /render\\(brain,brainwaves\\)/);
-  assert.match(timer, /render\\(sol,tones\\)/);
-  assert.match(css, /\\.meditation-tone-grid/);
-  assert.match(css, /\\.meditation-tone/);
+  assert.match(timer, /render\(brain,brainwaves\)/);
+  assert.match(timer, /render\(sol,tones\)/);
+  assert.match(css, /\.meditation-tone-grid/);
+  assert.match(css, /\.meditation-tone/);
 });
 
 test("new web overlays and deployable public assets are byte-for-byte synchronized", () => {
