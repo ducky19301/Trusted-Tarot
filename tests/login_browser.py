@@ -157,7 +157,7 @@ def main():
           return {status: response.status, payload, entries};
         }""")
         check(saved["status"] == 200 and any(
-            (e.get("notes") or "").includes("Browser persistence check") and e.get("cards")
+            "Browser persistence check" in (e.get("notes") or "") and e.get("cards")
             for e in saved["entries"]
         ), "journal entry saves through the app backend", failures)
         app.reload()
