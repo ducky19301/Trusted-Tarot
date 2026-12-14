@@ -94,7 +94,7 @@ def main():
         app.fill("#pw", PASSWORD)
         app.click("#go")
         app.wait_for_url("**/#today", timeout=10000)
-        app.wait_for_function("typeof TarotApp !== "undefined" && TarotApp.S && TarotApp.S.dataReady", timeout=20000)
+        app.wait_for_function('typeof TarotApp !== "undefined" && TarotApp.S && TarotApp.S.dataReady', timeout=20000)
         app.wait_for_timeout(300)
         draw_state = app.evaluate("""() => {
           const s = TarotApp.S;
