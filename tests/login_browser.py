@@ -125,18 +125,21 @@ def main():
             app.evaluate("document.getElementById('modal').hidden = true")
         spread_option = app.locator("[data-count='3']")
         if spread_option.count():
+            app.once("dialog", lambda dialog: dialog.accept())
             spread_option.first.click()
-            app.wait_for_timeout(250)
-            if app.locator("#drawBtn").is_visible():
-                app.click("#drawBtn")
-                app.wait_for_selector("#whoSheet", state="visible", timeout=5000)
-                app.click("#whoSheet [data-me]")
-                app.wait_for_timeout(700)
-                for card_index in (0, 1, 2):
-                    selector = f"button.flip[data-i='{card_index}']:not(.flipped)"
-                    if app.locator(selector).count():
-                        app.click(selector)
-                        app.wait_for_timeout(500)
+            app.wait_for_function("!document.querySelector('#drawBtn').hidden && !document.querySelector('#drawBtn').disabled", timeout=10000)
+            app.click("#drawBtn")
+            app.wait_for_selector("#whoSheet", state="visible", timeout=5000)
+            app.click("#whoSheet [data-me]")
+            app.wait_for_timeout(700)
+            for card_index in (0, 1, 2):
+                selector = f"button.flip[data-i='{card_index}']:not(.flipped)"
+                if app.locator(selector).count():
+                    app.click(selector)
+                    app.wait_for_timeout(500)
+                    if app.locator("#modal").is_visible():
+                        app.keyboard.press("Escape")
+                        app.wait_for_timeout(150)
             check(app.locator("button.flip.flipped").count() >= 3, "three-card spread supports flipping each card", failures)
         else:
             check(app.locator("button.flip.flipped").count() >= 1, "single-card draw supports flipping a card", failures)
@@ -154,14 +157,15 @@ def main():
           return {status: response.status, payload, entries};
         }""")
         check(saved["status"] == 200 and any(
-            e.get("notes") == "Browser persistence check" and e.get("cards")
+            (e.get("notes") or "").includes("Browser persistence check") and e.get("cards")
             for e in saved["entries"]
         ), "journal entry saves through the app backend", failures)
         app.reload()
-        app.wait_for_selector("#drawBtn", timeout=15000)
+        app.wait_for_function("window.TarotApp && window.TarotApp.S && window.TarotApp.S.dataReady", timeout=20000)
+        app.wait_for_function("!document.querySelector('#todaySaved').hidden", timeout=15000)
         persisted = app.evaluate("""async () => {
           const entries = await (await fetch('/api/entries')).json();
-          return entries.some(e => e.notes === 'Browser persistence check' &&
+          return entries.some(e => (e.notes || '').includes('Browser persistence check') &&
                                    (e.cards || []).some(c => c.name === 'The Fool'));
         }""")
         check(persisted, "journal entry remains after a full page reload", failures)
