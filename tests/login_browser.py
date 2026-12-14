@@ -94,10 +94,10 @@ def main():
         app.fill("#pw", PASSWORD)
         app.click("#go")
         app.wait_for_url("**/#today", timeout=10000)
-        app.wait_for_function('typeof TarotApp !== "undefined" && TarotApp.S && TarotApp.S.dataReady', timeout=20000)
+        app.wait_for_function('window.TarotApp && window.window.TarotApp.S && window.window.TarotApp.S.dataReady', timeout=20000)
         app.wait_for_timeout(300)
         draw_state = app.evaluate("""() => {
-          const s = TarotApp.S;
+          const s = window.TarotApp.S;
           return {drawn:s.drawn.length, cards:s.cards.length, todayView:s.todayView, source:s.src,
             todayDrawHidden:document.querySelector('#todayDraw').hidden,
             digitalControlsHidden:document.querySelector('#digitalControls').hidden,
