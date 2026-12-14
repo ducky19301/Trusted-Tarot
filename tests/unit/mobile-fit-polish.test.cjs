@@ -44,10 +44,10 @@ test("mobile viewport contract has a stable fallback and keeps the bottom naviga
 
 
 test("the service worker caches the active mobile layout stylesheet", () => {
-  const sw = read("public/sw.js");
-  assert.match(sw, /\/themes\.css\?v=13/);
-  assert.match(sw, /\/themes\.css\?v=13/);
-  assert.ok(sw.includes('"/themes.css?v=13"'));
+  const sw = read("public/sw.js"), html = read("public/index.html");
+  const themeVersion = html.match(/themes\\.css\\?v=(\\d+)/)?.[1];
+  assert.ok(themeVersion, "index.html must declare a versioned themes.css asset");
+  assert.ok(sw.includes('"/themes.css?v=' + themeVersion + '"'));
   assert.ok(sw.includes("themes" + String.fromCharCode(92) + ".css"));
 });
 
