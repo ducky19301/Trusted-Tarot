@@ -1405,3 +1405,19 @@ html[data-theme="light"] .tj-btn.pri{color:#fff;background:linear-gradient(180de
   .meditate-bar { align-items: flex-start; flex-direction: column; }
   .med-frame iframe { height: clamp(420px, 65svh, 600px); }
 }
+
+
+/* Today expanded reading layout: keep long meanings and flipped cards in normal document flow. */
+@media (max-width: 640px) {
+  #panel-today .stage {
+    flex: 0 0 auto;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #panel-today .quick,
+  #panel-today .readings {
+    max-height: none !important;
+    overflow: visible !important;
+    overscroll-behavior: auto;
+  }
+}
