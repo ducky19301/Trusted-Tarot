@@ -1090,3 +1090,27 @@ html[data-screen-layout] #panel-meditate .med-frame iframe { max-height:none; }
 .tj-reading-row small { color:var(--text-muted); overflow-wrap:anywhere; }
 .tj-danger { border-color:rgba(220,90,90,.45) !important; color:#ef9999 !important; }
 .tj-account-danger { border:1px solid rgba(220,90,90,.35); border-radius:14px; padding:1rem; }
+
+
+/* Today reading: let the full reading panel scroll, not only its lower content area. */
+@media (max-width: 640px) {
+  .app > #panel-today:not([hidden]) {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+  #panel-today #todayDraw {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    min-height: auto;
+    max-height: none;
+    overflow: visible !important;
+  }
+}
