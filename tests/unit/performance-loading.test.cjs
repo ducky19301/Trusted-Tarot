@@ -47,5 +47,5 @@ test("the service worker cache version and shell URLs match the current app asse
   assert.match(html, /app\.js\?v=42/);
   assert.match(sw, /"\/app\.js\?v=42"/);
   assert.match(html, /themes\.css\?v=15/);
-  assert.match(sw, /"\/themes\.css\?v=14"/);
+  assert.match(sw, /"\/themes\.css\?v=15"/);
 });
