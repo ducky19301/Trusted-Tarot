@@ -43,3 +43,13 @@ test("card library scrolls independently and uses non-collapsible suit filters w
   assert.match(js, /cardSort/);
   assert.doesNotMatch(js, /<details class="suit-group"/);
 });
+
+test("expanded Today readings and card stage do not become nested mobile scrollers", () => {
+  const css = read("public/app.css");
+  const mobile = css.slice(css.lastIndexOf("Today expanded reading layout"));
+  assert.match(mobile, /#panel-today \.readings\s*\{[^}]*max-height:\s*none\s*!important/s);
+  assert.match(mobile, /#panel-today \.readings\s*\{[^}]*overflow:\s*visible\s*!important/s);
+  assert.match(mobile, /#panel-today \.quick\s*\{[^}]*max-height:\s*none\s*!important/s);
+  assert.match(mobile, /#panel-today \.stage\s*\{[^}]*max-height:\s*none\s*!important/s);
+  assert.match(mobile, /#panel-today \.stage\s*\{[^}]*overflow:\s*visible\s*!important/s);
+});
