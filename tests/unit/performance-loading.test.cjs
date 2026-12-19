@@ -43,9 +43,9 @@ test("the first screen is revealed before journal and guest data finish loading"
 
 test("the service worker cache version and shell URLs match the current app assets", () => {
   const sw = fs.readFileSync(path.join(__dirname, "../../public/sw.js"), "utf8");
-  assert.match(sw, /const VERSION = "tarot-shell-v40"/);
+  assert.match(sw, /const VERSION = "tarot-shell-v41"/);
   assert.match(html, /app\.js\?v=42/);
   assert.match(sw, /"\/app\.js\?v=42"/);
-  assert.match(html, /themes\.css\?v=14/);
+  assert.match(html, /themes\.css\?v=15/);
   assert.match(sw, /"\/themes\.css\?v=14"/);
 });
