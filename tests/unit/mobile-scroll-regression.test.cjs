@@ -49,7 +49,7 @@ test("expanded Today readings and card stage do not become nested mobile scrolle
   const mobile = css.slice(css.lastIndexOf("Today expanded reading layout"));
   assert.match(mobile, /#panel-today \.readings\s*\{[^}]*max-height:\s*none\s*!important/s);
   assert.match(mobile, /#panel-today \.readings\s*\{[^}]*overflow:\s*visible\s*!important/s);
-  assert.match(mobile, /#panel-today \.quick\s*\{[^}]*max-height:\s*none\s*!important/s);
+  assert.match(mobile, /#panel-today \.quick,\s*#panel-today \.readings\s*\{[^}]*max-height:\s*none\s*!important/s);
   assert.match(mobile, /#panel-today \.stage\s*\{[^}]*max-height:\s*none\s*!important/s);
   assert.match(mobile, /#panel-today \.stage\s*\{[^}]*overflow:\s*visible\s*!important/s);
 });
