@@ -1425,3 +1425,19 @@ html[data-theme="light"] .tj-btn.pri{color:#fff;background:linear-gradient(180de
   #panel-journal .book { max-height: none; overflow: visible; }
   #panel-journal .page { min-height: 0; }
 }
+
+
+/* Today expanded reading layout: keep long meanings and flipped cards in normal document flow. */
+@media (max-width: 640px) {
+  #panel-today .stage {
+    flex: 0 0 auto;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #panel-today .quick,
+  #panel-today .readings {
+    max-height: none !important;
+    overflow: visible !important;
+    overscroll-behavior: auto;
+  }
+}
