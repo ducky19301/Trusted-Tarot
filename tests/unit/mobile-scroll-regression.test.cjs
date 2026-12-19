@@ -9,7 +9,7 @@ test("Today reading uses one full-panel vertical scroll surface on mobile", () =
   const css = read("public/themes.css");
   const mobile = css.slice(css.lastIndexOf("Mobile content scrollers"));
   assert.match(mobile, /\.app > #panel-today:not\(\[hidden\]\)\s*\{[^}]*overflow-y:\s*auto/s);
-  assert.match(mobile, /#panel-today #todayDraw\s*\{[^}]*overflow-y:\s*visible/s);
+  assert.match(mobile, /#panel-today #todayDraw\s*\{[^}]*overflow:\s*visible/s);
   assert.doesNotMatch(mobile, /#panel-today #todayDraw\s*\{[^}]*overflow-y:\s*auto/s);
 });
 
