@@ -5,13 +5,20 @@ const path = require("node:path");
 const root = path.join(__dirname, "..", "..");
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 
-test("mobile shell keeps the viewport fixed while long content gets its own touch scroller", () => {
+test("Today reading uses one full-panel vertical scroll surface on mobile", () => {
+  const css = read("public/themes.css");
+  const mobile = css.slice(css.lastIndexOf("Mobile content scrollers"));
+  assert.match(mobile, /\.app > #panel-today:not\(\[hidden\]\)\s*\{[^}]*overflow-y:\s*auto/s);
+  assert.match(mobile, /#panel-today #todayDraw\s*\{[^}]*overflow-y:\s*visible/s);
+  assert.doesNotMatch(mobile, /#panel-today #todayDraw\s*\{[^}]*overflow-y:\s*auto/s);
+});
+
+test("mobile shell keeps other long content in dedicated touch scrollers", () => {
   const css = read("public/themes.css");
   const mobile = css.slice(css.lastIndexOf("Mobile content scrollers"));
   assert.match(mobile, /html,\s*body[\s\S]*overflow:\s*hidden/);
   assert.match(mobile, /\.app > \.panel:not\(\[hidden\]\)[\s\S]*overflow:\s*hidden/);
   for (const selector of [
-    "#panel-today #todayDraw",
     "#panel-journal .book",
     "#panel-guests .profile",
     "#panel-practice #practiceRoot",
