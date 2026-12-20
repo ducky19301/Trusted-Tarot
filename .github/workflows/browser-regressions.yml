@@ -12,7 +12,7 @@ permissions:
 jobs:
   login-browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -36,3 +36,5 @@ jobs:
           exit 1
       - name: Run isolated login and signup browser checks
         run: python tests/login_browser.py
+      - name: Run synthetic mobile browser checks for all nine feature routes
+        run: python tests/feature_routes_browser.py
