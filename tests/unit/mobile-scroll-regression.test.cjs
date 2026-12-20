@@ -59,7 +59,7 @@ test("Today layout repair invalidates the installed mobile shell and CSS cache",
   const sw = read("public/sw.js");
   assert.match(html, /app\.css\?v=38/);
   assert.match(html, /themes\.css\?v=16/);
-  assert.match(sw, /VERSION\s*=\s*"tarot-shell-v44"/);
+  assert.match(sw, /VERSION\s*=\s*"tarot-shell-v45"/);
   assert.match(sw, /"\/app\.css\?v=38"/);
   assert.match(sw, /"\/themes\.css\?v=16"/);
 });
