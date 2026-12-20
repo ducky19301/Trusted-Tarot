@@ -82,6 +82,11 @@ def main():
         page.goto(BASE + "/login?next=%2F__test__%2Fsigned-in")
         page.wait_for_url("**/__test__/signed-in")
         check(page.locator("#signed-in").is_visible(), "existing session skips the login form and resumes the destination", failures)
+
+        for hostile in ("//evil.example/path", "/\\\\evil.example/path", "https://evil.example/path"):
+            page.goto(BASE + "/login?next=" + __import__("urllib.parse").parse.quote(hostile, safe=""))
+            page.wait_for_url(BASE + "/")
+            check(page.url == BASE + "/", f"hostile redirect target {hostile!r} falls back to the app", failures)
         mobile.close()
 
         signup_context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)

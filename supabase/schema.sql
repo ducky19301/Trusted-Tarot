@@ -11,10 +11,14 @@ create table if not exists public.profiles (
   username     text not null unique check (username ~ '^[a-z0-9_]{3,20}$'),
   display      text not null default '',
   birth        jsonb,             -- {y,m,d[,hour,minute,tz,lat,lon,place]}; date only for most users
+  prefs        jsonb not null default '{}'::jsonb check (octet_length(prefs::text) <= 10000), -- appearance preferences only
   is_owner     boolean not null default false,   -- Natalie: full natal chart + bots' outbox
   invite_token text not null unique default replace(replace(rtrim(encode(gen_random_bytes(12), 'base64'), '='), '+', '-'), '/', '_'),
   created_at   timestamptz not null default now()
 );
+-- Upgrade existing installations too: CREATE TABLE IF NOT EXISTS does not add new columns.
+alter table public.profiles add column if not exists prefs jsonb not null default '{}'::jsonb
+  check (octet_length(prefs::text) <= 10000);
 alter table public.profiles enable row level security;
 drop policy if exists "own profile read" on public.profiles;
 create policy "own profile read" on public.profiles for select to authenticated using (id = auth.uid());
@@ -24,7 +28,7 @@ create policy "own profile update" on public.profiles for update to authenticate
 -- users may change display/birth but never username, owner flag or invite token
 revoke update on public.profiles from authenticated, anon;
 grant select on public.profiles to authenticated;
-grant update (display, birth) on public.profiles to authenticated;
+grant update (display, birth, prefs) on public.profiles to authenticated;
 
 -- new auth user -> profile (username/display/birth come from the sign-up form's metadata)
 create or replace function public.handle_new_user() returns trigger
@@ -95,9 +99,14 @@ alter table public.friend_requests enable row level security;
 alter table public.shares enable row level security;
 
 create or replace function public.are_friends(x uuid, y uuid) returns boolean
-language sql security definer set search_path = public stable as $$
-  select exists (select 1 from public.friendships where a = least(x, y) and b = greatest(x, y));
-$$;
+language sql security definer set search_path = public stable as $
+  -- A caller may inspect only a relationship that includes their own account.
+  -- This keeps the helper usable by RLS and the SECURITY DEFINER social API
+  -- without exposing the friendship graph as a general lookup endpoint.
+  select auth.uid() is not null
+     and auth.uid() in (x, y)
+     and exists (select 1 from public.friendships where a = least(x, y) and b = greatest(x, y));
+$;
 
 drop policy if exists "see own friendships" on public.friendships;
 create policy "see own friendships" on public.friendships for select to authenticated using (auth.uid() in (a, b));
