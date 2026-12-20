@@ -31,18 +31,23 @@
     const B = root.TAROT_BACKEND; if (!B || !root.TAROT_APPEARANCE_SYNC) return;
     try { const id = await B.uid(); if (!id) return; await B.sb.from("profiles").update({ prefs: p }).eq("id", id); B.resetProfile(); } catch (_) { /* stays saved on this device */ }
   }
+  function preview(draft) {
+    cur = apply(clean(draft));
+    if (root.TAROT_THEME_LAYOUTS && typeof root.TAROT_THEME_LAYOUTS.apply === "function") root.TAROT_THEME_LAYOUTS.apply();
+    return { ...cur };
+  }
   function set(patch, opts = {}) {
     cur = apply({ ...cur, ...patch });
     if (root.TAROT_THEME_LAYOUTS && typeof root.TAROT_THEME_LAYOUTS.apply === "function") root.TAROT_THEME_LAYOUTS.apply();
     try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (_) {}
     if (!opts.local) syncUp(cur);
-    return cur;
+    return { ...cur };
   }
   // pull from the profile once signed in (profile wins over this device if it has anything saved)
   async function syncDown() {
     const B = root.TAROT_BACKEND; if (!B || !root.TAROT_APPEARANCE_SYNC) return;
     try { const p = await B.profile(); if (p && p.prefs && Object.keys(p.prefs).length) set(clean(p.prefs), { local: true }); } catch (_) {}
   }
-  root.TAROT_APPEARANCE = { OPTIONS, DEFAULTS, get: () => ({ ...cur }), set, apply, clean, syncDown, reset: () => set({ ...DEFAULTS }) };
+  root.TAROT_APPEARANCE = { OPTIONS, DEFAULTS, get: () => ({ ...cur }), set, preview, apply, clean, syncDown, reset: () => set({ ...DEFAULTS }) };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(syncDown, 0)); else setTimeout(syncDown, 0);
 })(window);
