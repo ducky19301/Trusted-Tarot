@@ -1624,3 +1624,52 @@ html[data-theme="light"] .tj-btn.pri{color:#fff;background:linear-gradient(180de
 html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
   animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important;
 }
+
+/* Practice Study Studio: a learning dashboard distinct from the daily reading experience. */
+.practice-dashboard{display:grid;gap:1.15rem;max-width:920px;margin:0 auto}
+.practice-studio-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.35rem .15rem}
+.practice-studio-head h2{margin:.2rem 0;font-size:clamp(1.45rem,4vw,2rem)}
+.practice-studio-head p{margin:.35rem 0}
+.practice-studio-mark{font-size:2.5rem;color:var(--acc,#d4af37);opacity:.85}
+.practice-dashboard .eyebrow{font-size:.68rem;letter-spacing:.16em;color:var(--acc,#d4af37);font-weight:700}
+.practice-overview,.practice-continue,.practice-recent,.practice-tools{border:1px solid rgba(var(--acc-rgb,212,175,55),.2);border-radius:18px;background:rgba(var(--surf-rgb,20,18,42),.7);padding:1rem}
+.practice-overview-head,.practice-section-heading{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.practice-overview-head>div{display:grid;gap:.2rem}
+.practice-streak{font-size:.78rem;color:var(--acc,#d4af37);white-space:nowrap}
+.practice-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin-top:.9rem}
+.practice-metrics>div{display:grid;gap:.15rem;padding:.7rem .65rem;border-radius:13px;background:rgba(255,255,255,.035);min-width:0}
+.practice-metrics b{font-size:1.55rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.practice-metrics span{font-size:.76rem;font-weight:650}
+.practice-metrics small,.practice-mode-card small,.practice-tools summary small{font-size:.68rem;color:var(--muted,#aaa);line-height:1.35}
+.practice-continue{display:flex;align-items:center;justify-content:space-between;gap:1rem;overflow:hidden;position:relative;background:linear-gradient(115deg,rgba(var(--acc-rgb,212,175,55),.13),rgba(var(--surf-rgb,20,18,42),.92) 62%)}
+.practice-continue-copy{max-width:34rem;position:relative;z-index:1}
+.practice-continue h3,.practice-section-heading h3{margin:.25rem 0 .4rem;font-size:1.08rem}
+.practice-continue p{font-size:.86rem;line-height:1.5;color:var(--muted,#aaa);margin:.35rem 0 .85rem}
+.practice-continue-art{width:105px;height:105px;flex:0 0 105px;position:relative;border-radius:50%;border:1px solid rgba(var(--acc-rgb,212,175,55),.28);display:grid;place-items:center;color:var(--acc,#d4af37);font-size:2.5rem;opacity:.8}
+.practice-continue-art i{position:absolute;font-style:normal;font-size:3rem;transform:translate(9px,-5px)}
+.practice-continue-art b{position:absolute;font-size:.9rem;transform:translate(-31px,28px)}
+.practice-section-heading{margin-bottom:.7rem}
+.practice-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.practice-mode-card{display:flex;align-items:center;gap:.65rem;text-align:left;padding:.8rem;border:1px solid rgba(var(--acc-rgb,212,175,55),.16);border-radius:14px;background:rgba(var(--surf-rgb,20,18,42),.52);color:inherit;min-width:0;cursor:pointer}
+.practice-mode-card.active,.practice-mode-card:focus-visible{border-color:var(--acc,#d4af37);outline:none}
+.practice-mode-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:rgba(var(--acc-rgb,212,175,55),.12);color:var(--acc,#d4af37);font-size:1.15rem}
+.practice-mode-card>span:nth-child(2){display:grid;gap:.18rem;min-width:0}
+.practice-mode-card b{font-size:.84rem}
+.practice-mode-arrow{margin-left:auto;color:var(--acc,#d4af37);font-size:1.25rem}
+.practice-recent ul{list-style:none;padding:0;margin:.25rem 0 0}
+.practice-recent li{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.65rem 0;border-top:1px solid rgba(255,255,255,.07)}
+.practice-recent li>span:first-child{display:grid;gap:.2rem;min-width:0}
+.practice-recent li small{color:var(--muted,#aaa);font-size:.73rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58vw}
+.practice-recent-count{font-size:.72rem;color:var(--muted,#aaa);white-space:nowrap}
+.practice-empty{font-size:.82rem;color:var(--muted,#aaa)}
+.practice-tools{padding:0;overflow:hidden}
+.practice-tools summary{display:flex;align-items:center;gap:.7rem;padding:.9rem 1rem;cursor:pointer;list-style:none}
+.practice-tools summary::-webkit-details-marker{display:none}
+.practice-tools summary>span:nth-child(2){display:grid;gap:.18rem;min-width:0}
+.practice-tools-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:rgba(var(--acc-rgb,212,175,55),.12);color:var(--acc,#d4af37)}
+.practice-tools-chevron{margin-left:auto;color:var(--acc,#d4af37)}
+.practice-tools[open] .practice-tools-chevron{transform:rotate(180deg)}
+.practice-tools .sp{padding:0 1rem 1rem}
+.practice-tools .sp-head h3{margin-top:.2rem}
+.practice-dashboard #modeArea{scroll-margin-top:1rem}
+@media(max-width:420px){.practice-overview,.practice-continue,.practice-recent{padding:.85rem}.practice-metrics{gap:.4rem}.practice-metrics>div{padding:.6rem .45rem}.practice-metrics b{font-size:1.35rem}.practice-metrics span{font-size:.69rem}.practice-mode-grid{gap:.45rem}.practice-mode-card{padding:.65rem;gap:.5rem}.practice-mode-card b{font-size:.78rem}.practice-mode-card small{font-size:.64rem}.practice-continue-art{width:72px;height:72px;flex-basis:72px;font-size:1.8rem}.practice-continue-art i{font-size:2.2rem}}
