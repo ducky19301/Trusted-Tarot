@@ -26,7 +26,11 @@ const tryAs = async (uid, q, p) => { try { await as(uid, q, p); return null; } c
 ok((await as(nat, 'select * from profiles')).length === 1, 'a user sees only her own profile');
 ok(((b) => b.y === 1997 && b.m === 3 && b.d === 7)((await as(nat, 'select birth from profiles'))[0].birth), 'birth date from sign-up stored');
 ok(await tryAs(nat, `update profiles set is_owner = true`) !== null, 'cannot make yourself owner');
+ok(await tryAs(nat, `update profiles set invite_token = 'forged'`) !== null, 'cannot change invite token');
 ok(await tryAs(nat, `update profiles set display = 'Nat'`) === null, 'can edit display name');
+ok(await tryAs(nat, `update profiles set prefs = '{"designTheme":"editorial"}'::jsonb`) === null, 'can save appearance preferences');
+ok((await as(nat, `select prefs->>'designTheme' theme from profiles`))[0].theme === 'editorial', 'appearance preferences persist');
+ok(await tryAs(nick, `update profiles set prefs = '{}'::jsonb where id = '${nat}'`) !== null, 'cannot change another user appearance preferences');
 await as(nat, `insert into docs (kind, data) values ('guests', '[{"name":"Nick"}]')`);
 ok((await as(nick, 'select * from docs')).length === 0, "others can't read her docs");
 ok(await tryAs(nick, `insert into docs (user_id, kind, data) values ('${nat}', 'guests', '[]')`) !== null, "others can't write her docs");
