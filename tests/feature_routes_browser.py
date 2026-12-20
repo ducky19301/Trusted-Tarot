@@ -118,9 +118,23 @@ def main():
               "each past-reading toggle has a separate visible reading description", failures)
         check(tiein_rows.locator(".coh-pk-state").count() == tiein_rows.count(),
               "each past-reading toggle states whether that reading is included", failures)
+        before_toggle = page.evaluate("""() => ({
+          checked: document.querySelector('#cohJournal .coh-pk input')?.checked,
+          state: document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim(),
+          key: document.querySelector('#cohJournal .coh-pk input')?.dataset.cohEx,
+          stored: localStorage.getItem('tt.coh.ex.2026-12-18')
+        })""")
+        print("TIEIN_BEFORE", before_toggle)
         tiein_rows.first.locator("input").uncheck()
-        page.wait_for_function("() => document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim() === 'Excluded'", timeout=3000)
-        check(tiein_rows.first.locator(".coh-pk-state").inner_text().strip() == "Excluded",
+        page.wait_for_timeout(100)
+        after_toggle = page.evaluate("""() => ({
+          checked: document.querySelector('#cohJournal .coh-pk input')?.checked,
+          state: document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim(),
+          key: document.querySelector('#cohJournal .coh-pk input')?.dataset.cohEx,
+          stored: localStorage.getItem('tt.coh.ex.2026-12-18')
+        })""")
+        print("TIEIN_AFTER", after_toggle)
+        check(after_toggle["state"] == "Excluded",
               "changing a past-reading toggle updates its visible state", failures)
         page.reload()
         page.wait_for_function("() => !!document.querySelector('#cohJournal .coh-pk-state')", timeout=5000)
