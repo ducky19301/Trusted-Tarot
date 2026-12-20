@@ -441,7 +441,7 @@
     closeMore();
     TABS.forEach((t) => { $("#panel-" + t).hidden = t !== name; });
     if (window.TarotApp && window.TarotApp.onShow) window.TarotApp.onShow(name);
-    if (name === "meditate" && !S.medLoaded) { setMed($(".seg-btn[data-med].active").dataset.med); S.medLoaded = true; }
+    // Meditation controls initialize in meditation-controls.js; no legacy setMed hook is available here.
     if (name === "friends") renderFriends();
     if (name === "compat" && window.TAROT_COMPAT_UI) window.TAROT_COMPAT_UI.show();
     if (location.hash.slice(1).split("?")[0] !== name) history.replaceState(null, "", location.pathname + location.search + "#" + name);
