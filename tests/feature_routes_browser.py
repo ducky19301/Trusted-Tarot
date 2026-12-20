@@ -13,7 +13,13 @@ MOCK = (ROOT / "tests" / "mock-supabase.js").read_text()
 BASE = "http://127.0.0.1:8097"
 SEED = {
     "profile": {"display": "Browser Test", "birth": {"y": 1997, "m": 3, "d": 7}},
-    "docs": {}
+    "docs": {
+        "entries": [
+            {"date": "2026-12-16", "cards": [{"name": "The Star", "orientation": "upright", "source": "digital"}], "spread": "One card"},
+            {"date": "2026-12-17", "cards": [{"name": "The Moon", "orientation": "reversed", "source": "digital"}], "spread": "One card"},
+            {"date": "2026-12-18", "cards": [{"name": "The Sun", "orientation": "upright", "source": "digital"}], "spread": "One card"}
+        ]
+    }
 }
 TABS = ["today", "journal", "compat", "guests", "cards", "practice", "astro", "meditate", "friends"]
 
@@ -94,6 +100,19 @@ def main():
             check(selected == "true", f"{tab}: navigation exposes selected state", failures)
             check(dims["content"] <= dims["viewport"], f"{tab}: no horizontal overflow at 390px", failures)
             check(dims["panel"] == f"panel-{tab}", f"{tab}: only the requested feature panel is active", failures)
+
+        # Past-reading tie-in choices must identify each reading, not just expose an unlabeled toggle.
+        page.locator('[data-tab="journal"]').click()
+        page.wait_for_function("() => !!document.querySelector('#cohJournal [data-coh-ex]')", timeout=5000)
+        page.locator(".date-chip").last().click()
+        page.wait_for_function("() => document.querySelectorAll('#cohJournal [data-coh-ex]').length >= 2", timeout=5000)
+        tiein_rows = page.locator("#cohJournal .coh-pk")
+        check(tiein_rows.count() >= 2, "Journal offers earlier synthetic readings for tie-in")
+        tiein_text = " ".join(tiein_rows.all_text_contents())
+        check("Dec 16" in tiein_text and "The Star" in tiein_text and "Dec 17" in tiein_text and "The Moon" in tiein_text,
+              "each past-reading toggle visibly identifies its date and cards", failures)
+        check(all(tiein_rows.nth(i).inner_text().strip() for i in range(tiein_rows.count())),
+              "no past-reading toggle is visually blank", failures)
 
         # Check the narrow layout at a smaller phone width too.
         page.set_viewport_size({"width": 320, "height": 740})
