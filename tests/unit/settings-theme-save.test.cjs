@@ -34,7 +34,7 @@ test("Settings controls expose accessible names, selected states and keyboard na
   assert.match(js, /aria-label="Design style"/);
   assert.match(js, /aria-checked=/);
   assert.match(js, /ArrowRight/);
-  assert.match(js, /focus-visible/);
+  assert.match(read("web/app.css"), /tj-modal :focus-visible/);
   assert.match(js, /aria-describedby/);
 });
 
