@@ -11,6 +11,7 @@ create table if not exists public.profiles (
   username     text not null unique check (username ~ '^[a-z0-9_]{3,20}$'),
   display      text not null default '',
   birth        jsonb,             -- {y,m,d[,hour,minute,tz,lat,lon,place]}; date only for most users
+  prefs        jsonb not null default '{}'::jsonb check (octet_length(prefs::text) <= 10000), -- appearance preferences only
   is_owner     boolean not null default false,   -- Natalie: full natal chart + bots' outbox
   invite_token text not null unique default replace(replace(rtrim(encode(gen_random_bytes(12), 'base64'), '='), '+', '-'), '/', '_'),
   created_at   timestamptz not null default now()
@@ -24,7 +25,7 @@ create policy "own profile update" on public.profiles for update to authenticate
 -- users may change display/birth but never username, owner flag or invite token
 revoke update on public.profiles from authenticated, anon;
 grant select on public.profiles to authenticated;
-grant update (display, birth) on public.profiles to authenticated;
+grant update (display, birth, prefs) on public.profiles to authenticated;
 
 -- new auth user -> profile (username/display/birth come from the sign-up form's metadata)
 create or replace function public.handle_new_user() returns trigger
