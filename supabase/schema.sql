@@ -16,6 +16,9 @@ create table if not exists public.profiles (
   invite_token text not null unique default replace(replace(rtrim(encode(gen_random_bytes(12), 'base64'), '='), '+', '-'), '/', '_'),
   created_at   timestamptz not null default now()
 );
+-- Upgrade existing installations too: CREATE TABLE IF NOT EXISTS does not add new columns.
+alter table public.profiles add column if not exists prefs jsonb not null default '{}'::jsonb
+  check (octet_length(prefs::text) <= 10000);
 alter table public.profiles enable row level security;
 drop policy if exists "own profile read" on public.profiles;
 create policy "own profile read" on public.profiles for select to authenticated using (id = auth.uid());
