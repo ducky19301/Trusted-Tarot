@@ -8,7 +8,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 test("appearance supports non-persistent previews separately from saved preferences", () => {
   const js = read("web/appearance.js");
   assert.match(js, /function preview\(draft\)/);
-  assert.match(js, /preview,\s*syncDown/);
+  assert.match(js, /preview, apply, clean, syncDown/);
   assert.match(js, /function set\(patch/);
   assert.match(js, /localStorage\.setItem\(KEY/);
 });
