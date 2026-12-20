@@ -1566,6 +1566,8 @@
     const q = S.query.trim().toLowerCase();
     const hay = (c) => [c.name, c.upright, c.reversed, ...(c.keywords ? [...(c.keywords.upright || []), ...(c.keywords.reversed || [])] : [])].join(" ").toLowerCase();
     const list = S.cards.filter((c) => (S.suit === "all" || (S.suit === "major" ? c.arcana === "major" : c.suit === S.suit)) && (!q || hay(c).includes(q)));
+    const count = $("#cardResultCount");
+    if (count) count.textContent = `${list.length} of 78 cards`;
     const groupOrder = ["Major Arcana", "Wands", "Cups", "Swords", "Pentacles"];
     const tileHTML = (items) => items.map((c) => `<button type="button" class="tile" data-id="${c.id}" aria-label="Open ${esc(c.name)}"><img src="${thumbImg(c.img)}" alt="" loading="lazy" /><span>${esc(c.name)}</span></button>`).join("");
     let sections = "";
@@ -1591,8 +1593,13 @@
   $("#resBtn").addEventListener("click", openResources);
   $("#cardSearch").addEventListener("input", (e) => { S.query = e.target.value; renderLibrary(); });
   $("#cardSort").addEventListener("change", (e) => { S.cardSort = e.target.value === "name" ? "name" : "suit"; renderLibrary(); });
-  $$("#suitChips .chip").forEach((b) => b.addEventListener("click", () => {
-    $$("#suitChips .chip").forEach((x) => x.classList.toggle("active", x === b)); S.suit = b.dataset.suit; renderLibrary();
+  $("#suitChips .chip").forEach((b) => b.addEventListener("click", () => {
+    $("#suitChips .chip").forEach((x) => {
+      const active = x === b;
+      x.classList.toggle("active", active);
+      x.setAttribute("aria-pressed", String(active));
+    });
+    S.suit = b.dataset.suit; renderLibrary();
   }));
   function openCard(id, orient, open) {
     const c = S.cards.find((x) => x.id === id); if (!c) return;
