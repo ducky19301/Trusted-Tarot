@@ -1177,3 +1177,31 @@ html[data-screen-layout] #panel-cards .suit-grid { grid-template-columns:repeat(
 @media(max-width:350px) {
   html[data-screen-layout] #panel-cards .suit-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+
+/* Wave 6: shared interaction polish across all nine screens and all three themes. */
+:where(button, a, input, textarea, select, summary, [role="button"], [role="tab"]):focus-visible {
+  outline:2px solid var(--gold);
+  outline-offset:3px;
+}
+.panel > * { min-width:0; }
+.panel :where(h2, h3) { text-wrap:balance; }
+.panel :where(p) { text-wrap:pretty; }
+.panel > h2:first-child { margin-top:0; }
+#panel-cards .tile span {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  line-clamp:2;
+  min-height:2.4em;
+  max-height:2.4em;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior:auto !important;
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+}
