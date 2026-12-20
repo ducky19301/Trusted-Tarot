@@ -441,7 +441,7 @@
     closeMore();
     TABS.forEach((t) => { $("#panel-" + t).hidden = t !== name; });
     if (window.TarotApp && window.TarotApp.onShow) window.TarotApp.onShow(name);
-    if (name === "meditate" && !S.medLoaded) { setMed($(".seg-btn[data-med].active").dataset.med); S.medLoaded = true; }
+    // Meditation controls initialize in meditation-controls.js; no legacy setMed hook is available here.
     if (name === "friends") renderFriends();
     if (name === "compat" && window.TAROT_COMPAT_UI) window.TAROT_COMPAT_UI.show();
     if (location.hash.slice(1).split("?")[0] !== name) history.replaceState(null, "", location.pathname + location.search + "#" + name);
@@ -711,9 +711,24 @@
   const cohEx = (d, day) => { try { const v = JSON.parse(localStorage.getItem(cohExKey(d)) || "null"); if (Array.isArray(v)) return v; } catch (e) {} return (day && day.cohesive && day.cohesive.exclude) || []; };
   const cohSetEx = (d, arr) => { try { localStorage.setItem(cohExKey(d), JSON.stringify(arr)); } catch (e) {} };
   const cohMine = () => S.entries || [];
+  function cohCardNames(entry) {
+    return (Array.isArray(entry.cards) ? entry.cards : []).map((card) => {
+      if (typeof card === "string") return card;
+      if (!card || typeof card !== "object") return "";
+      return card.name || card.cardName || (card.card && card.card.name) || card.title || "";
+    }).filter(Boolean);
+  }
   function cohPickerHTML(offered, ex) {
     if (!offered.length) return `<p class="muted small coh-none">No earlier readings yet, so there is nothing to tie in.</p>`;
-    return `<div class="coh-pick"><span class="label">Past readings tied in · yours only · last ${offered.length}</span>${offered.map((e) => { const k = e.id || e.date; return `<label class="coh-pk"><input type="checkbox" data-coh-ex="${esc(k)}" ${ex.includes(k) ? "" : "checked"}/> <b>${esc(short(e.date))}</b> · ${esc((e.cards || []).map((c) => c.name + (isRev(c.orientation) ? " (rev)" : "")).join(", "))}</label>`; }).join("")}<small class="muted">Untick any you want left out.</small></div>`;
+    return `<div class="coh-pick"><span class="label">Past readings tied in · yours only · last ${offered.length}</span>${offered.map((entry) => {
+      const key = entry.id || entry.date;
+      const dateLabel = entry.date ? short(entry.date) : "Undated reading";
+      const names = cohCardNames(entry);
+      const details = names.length ? names.join(", ") : (entry.spread || (entry.intent && entry.intent.text) || "Card details unavailable");
+      const included = !ex.includes(key);
+      const action = included ? "Exclude" : "Include";
+      return `<label class="coh-pk"><input type="checkbox" data-coh-ex="${esc(key)}" aria-label="${action} ${esc(dateLabel)}: ${esc(details)}" ${included ? "checked" : ""}/><span class="coh-pk-details"><b class="coh-pk-date">${esc(dateLabel)}</b><span class="coh-pk-cards">${esc(details)}</span></span><span class="coh-pk-state">${included ? "Included" : "Excluded"}</span></label>`;
+    }).join("")}<small class="muted">Untick any reading you want left out.</small></div>`;
   }
   function wireCohPicker(root, date, rerender) {
     $$("[data-coh-ex]", root).forEach((b) => b.addEventListener("change", () => { const ex = new Set(cohEx(date)); b.checked ? ex.delete(b.dataset.cohEx) : ex.add(b.dataset.cohEx); cohSetEx(date, [...ex]); rerender(); }));
