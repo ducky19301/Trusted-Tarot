@@ -54,6 +54,7 @@ def main():
             service_workers="block",
         )
         context.add_init_script("window.MOCK_SEED = " + json.dumps(SEED) + ";")
+        context.add_init_script("try { localStorage.setItem('tt.habits.v1', JSON.stringify({ popup: { on: false }, awardPopups: false })); } catch (e) {}")
         context.route("**/vendor/supabase.js*", lambda route: route.fulfill(
             status=200, content_type="text/javascript", body=MOCK
         ))
