@@ -26,6 +26,7 @@ test("Practice home keeps the daily lesson, flashcards, quiz, progress and real-
 test("Practice dashboard calculates review counts from persisted review data", () => {
   const js = practice();
   assert.match(js, /Object\.values\(P\.reviews\)/);
-  assert.match(js, /dueCount/);\n  assert.doesNotMatch(js, /\\$\\([^\\n]*\\)\\.forEach/, "single-element selector must not be treated as a collection");
+  assert.match(js, /dueCount/);
   assert.match(js, /knownCount/);
+  assert.doesNotMatch(js, /\$\([^)]*\)\.forEach/, "single-element selector must not be treated as a collection");
 });
