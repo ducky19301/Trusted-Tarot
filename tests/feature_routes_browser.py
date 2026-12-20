@@ -105,17 +105,17 @@ def main():
         # Cards library density, count, filters, and touch layout are first-class mobile acceptance checks.
         page.locator('[data-tab="cards"]').click()
         page.wait_for_function("() => document.querySelectorAll('#cardGrid .tile').length === 78", timeout=8000)
-        check(page.locator("#cardResultCount").inner_text() == "78 of 78 cards", "Cards shows the complete library count")
+        check(page.locator("#cardResultCount").inner_text() == "78 of 78 cards", "Cards shows the complete library count", failures)
         cols390 = page.locator("#cardGrid .suit-grid").first.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
-        check(cols390 >= 4, f"Cards shows at least four columns on a 390px phone ({cols390})")
+        check(cols390 >= 4, f"Cards shows at least four columns on a 390px phone ({cols390})", failures)
         page.locator("#suitChips [data-suit='Cups']").click()
-        check(page.locator("#cardGrid .tile").count() == 14, "Cards suit filter shows all 14 Cups")
-        check(page.locator("#cardResultCount").inner_text() == "14 of 78 cards", "Cards count follows the active suit filter")
-        check(page.locator("#suitChips [data-suit='Cups']").get_attribute("aria-pressed") == "true", "Cards exposes selected suit filter state accessibly")
+        check(page.locator("#cardGrid .tile").count() == 14, "Cards suit filter shows all 14 Cups", failures)
+        check(page.locator("#cardResultCount").inner_text() == "14 of 78 cards", "Cards count follows the active suit filter", failures)
+        check(page.locator("#suitChips [data-suit='Cups']").get_attribute("aria-pressed") == "true", "Cards exposes selected suit filter state accessibly", failures)
         page.locator("#suitChips [data-suit='all']").click()
         page.set_viewport_size({"width": 320, "height": 740})
         cols320 = page.locator("#cardGrid .suit-grid").first.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
-        check(cols320 >= 3, f"Cards stays compact on a 320px phone ({cols320} columns)")
+        check(cols320 >= 3, f"Cards stays compact on a 320px phone ({cols320} columns)", failures)
         page.set_viewport_size({"width": 390, "height": 844})
 
         # Past-reading tie-in choices must identify each reading, not just expose an unlabeled toggle.
