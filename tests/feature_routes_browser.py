@@ -105,7 +105,7 @@ def main():
         # Past-reading tie-in choices must identify each reading, not just expose an unlabeled toggle.
         page.locator('[data-tab="journal"]').click()
         page.wait_for_function("() => document.querySelectorAll('#jDates .date-chip').length >= 3", timeout=5000)
-        page.locator("#jDates .date-chip").last.click()
+        page.locator("#jDates .date-chip").first.click()
         page.wait_for_function("() => document.querySelectorAll('#cohJournal [data-coh-ex]').length >= 2", timeout=5000)
         tiein_rows = page.locator("#cohJournal .coh-pk")
         check(tiein_rows.count() >= 2, "Journal offers earlier synthetic readings for tie-in", failures)
