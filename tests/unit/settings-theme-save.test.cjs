@@ -44,3 +44,16 @@ test("closing Settings with unsaved changes offers save, discard or keep editing
   assert.match(js, /Discard and close/);
   assert.match(js, /Keep editing/);
 });
+
+test("both Settings and appearance bundles are valid JavaScript in public and web builds", () => {
+  const vm = require("node:vm");
+  for (const file of ["web/settings.js", "public/settings.js", "web/appearance.js", "public/appearance.js"]) {
+    assert.doesNotThrow(() => new vm.Script(read(file), { filename: file }), file);
+  }
+});
+test("production Settings retains journal and account management sections", () => {
+  const js = read("public/settings.js");
+  assert.match(js, /Journal readings/);
+  assert.match(js, /Permanently delete account/);
+  assert.match(js, /await journalSettings\(back\)/);
+});
