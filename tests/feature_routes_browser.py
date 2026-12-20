@@ -114,6 +114,10 @@ def main():
               "each past-reading toggle visibly identifies its date and cards", failures)
         check(all(tiein_rows.nth(i).inner_text().strip() for i in range(tiein_rows.count())),
               "no past-reading toggle is visually blank", failures)
+        check(tiein_rows.locator(".coh-pk-details").count() == tiein_rows.count(),
+              "each past-reading toggle has a separate visible reading description", failures)
+        check(tiein_rows.locator(".coh-pk-state").count() == tiein_rows.count(),
+              "each past-reading toggle states whether that reading is included", failures)
 
         # Check the narrow layout at a smaller phone width too.
         page.set_viewport_size({"width": 320, "height": 740})
