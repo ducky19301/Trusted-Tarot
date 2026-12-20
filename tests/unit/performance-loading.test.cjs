@@ -46,6 +46,6 @@ test("the service worker cache version and shell URLs match the current app asse
   assert.match(sw, /const VERSION = "tarot-shell-v45"/);
   assert.match(html, /app\.js\?v=44/);
   assert.match(sw, /"\/app\.js\?v=44"/);
-  assert.match(html, /themes\.css\?v=16/);
-  assert.match(sw, /"\/themes\.css\?v=16"/);
+  assert.match(html, /themes\.css\?v=17/);
+  assert.match(sw, /"\/themes\.css\?v=17"/);
 });
