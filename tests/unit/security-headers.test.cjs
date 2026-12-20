@@ -37,5 +37,5 @@ test("deployed app cache versions are aligned after the visual update", () => {
   const sw = read("public/sw.js");
   assert.match(html, /app\.css\?v=41/);
   assert.match(sw, /tarot-shell-v45/);
-  assert.ok(sw.includes('"/app.css?v=39"'));
+  assert.ok(sw.includes('"/app.css?v=41"'));
 });
