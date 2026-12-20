@@ -118,6 +118,14 @@ def main():
               "each past-reading toggle has a separate visible reading description", failures)
         check(tiein_rows.locator(".coh-pk-state").count() == tiein_rows.count(),
               "each past-reading toggle states whether that reading is included", failures)
+        tiein_rows.first.locator("input").uncheck()
+        page.wait_for_function("() => document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim() === 'Excluded'", timeout=3000)
+        check(tiein_rows.first.locator(".coh-pk-state").inner_text().strip() == "Excluded",
+              "changing a past-reading toggle updates its visible state", failures)
+        page.reload()
+        page.wait_for_function("() => !!document.querySelector('#cohJournal .coh-pk-state')", timeout=5000)
+        check(page.locator("#cohJournal .coh-pk-state").first.inner_text().strip() == "Excluded",
+              "past-reading inclusion choice persists after reload", failures)
 
         # Check the narrow layout at a smaller phone width too.
         page.set_viewport_size({"width": 320, "height": 740})
