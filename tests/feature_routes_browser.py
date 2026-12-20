@@ -4,6 +4,7 @@
 Uses only the in-browser Supabase test double and synthetic test data. It never
 contacts the production Supabase project or reads migration/export personal data.
 """
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -34,7 +35,7 @@ def main():
             has_touch=True,
             service_workers="block",
         )
-        context.add_init_script("window.MOCK_SEED = " + repr(SEED).replace("'", '"') + ";")
+        context.add_init_script("window.MOCK_SEED = " + json.dumps(SEED) + ";")
         context.route("**/vendor/supabase.js*", lambda route: route.fulfill(
             status=200, content_type="text/javascript", body=MOCK
         ))
@@ -55,7 +56,14 @@ def main():
 
         # Visit every existing feature route and verify its actual tab/panel state.
         for tab in TABS:
-            page.locator(f'[data-tab="{tab}"]').click(force=True)
+            tab_button = page.locator(f'[data-tab="{tab}"]')
+            if tab in {"compat", "guests", "astro", "meditate", "friends"}:
+                page.locator("#moreBtn").click()
+                menu_item = page.locator(f'[data-goto="{tab}"]')
+                check(menu_item.is_visible(), f"{tab}: reachable from the mobile More menu", failures)
+                menu_item.click()
+            else:
+                tab_button.click()
             panel = page.locator(f"#panel-{tab}")
             page.wait_for_function(
                 "(id) => { const p = document.getElementById(id); return p && !p.hidden; }",
@@ -75,13 +83,13 @@ def main():
 
         # Check the narrow layout at a smaller phone width too.
         page.set_viewport_size({"width": 320, "height": 740})
-        page.locator('[data-tab="today"]').click(force=True)
+        page.locator('[data-tab="today"]').click()
         page.wait_for_timeout(150)
         narrow = page.evaluate("() => ({w: document.documentElement.clientWidth, s: document.documentElement.scrollWidth})")
         check(narrow["s"] <= narrow["w"], "Today remains within a 320px phone viewport", failures)
 
         # Verify the app can return to a saved route after a reload without losing auth.
-        page.locator('[data-tab="journal"]').click(force=True)
+        page.locator('[data-tab="journal"]').click()
         page.wait_for_timeout(150)
         page.reload()
         page.wait_for_timeout(700)
@@ -91,7 +99,7 @@ def main():
         context.close()
         browser.close()
 
-    print(f"\\n{len(failures)} FAILED: {failures}" if failures else "\\nall nine feature-route browser checks passed")
+    print(f"\n{len(failures)} FAILED: {failures}" if failures else "\nall nine feature-route browser checks passed")
     raise SystemExit(1 if failures else 0)
 
 
