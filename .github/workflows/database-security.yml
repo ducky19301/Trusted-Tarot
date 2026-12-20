@@ -1,0 +1,26 @@
+name: Trusted Tarot database security regression
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  schema-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated Postgres-in-WASM test dependency
+        run: npm install --no-save --no-package-lock @electric-sql/pglite
+      - name: Run Supabase schema and row-level security tests
+        run: node tests/schema_test.mjs

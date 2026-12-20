@@ -15,10 +15,9 @@ Your current app keeps running the whole time, so nothing breaks while you do th
 3. On the left, tap **SQL Editor**, then **New query**. Paste the whole contents of `supabase/schema.sql` (I'll send it to you as one block), then tap **Run**. You should see "Success. No rows returned".
 4. On the left, tap **Authentication**, then **Sign In / Providers**, then **Email**. Turn **Confirm email** **off** and tap **Save**.
    (The app signs people in with a username, so nobody gets emails.)
-5. On the left, tap **Project Settings** (the gear), then **API Keys**. Send me these three things:
-   - **Project URL**, which looks like `https://abcdxyz.supabase.co` (shown under Settings > Data API, or at the top of API Keys)
-   - **Publishable key**, which starts with `sb_publishable_` (if you only see "anon", that one is fine too)
-   - **Secret key**: tap **Reveal**. It starts with `sb_secret_` (or is the "service_role" key). This one is private. It lets me move your data over and run your daily backup. Send it in our private chat only, and never post it anywhere else.
+5. On the left, tap **Project Settings** (the gear), then **API Keys**.
+   - The **Project URL** and **Publishable key** may be used in the browser configuration. The publishable key is designed to be public; database row-level security protects user data.
+   - **Never send, paste into chat, or commit a Secret key / service_role key.** It grants elevated database access. If a backup or migration needs it, store it only as a GitHub Actions secret named `SUPABASE_SERVICE_KEY` or in a trusted local environment variable. Do not expose it to browser code, screenshots, logs, or client-side configuration.
 
 ## 2. Cloudflare (shows the app's screens, free, always on)
 
@@ -34,7 +33,7 @@ Your current app keeps running the whole time, so nothing breaks while you do th
 
 ## 3. Then I take it from there
 
-I'll move your journal, guests (including Nick), practice progress and photos into it and set your password. Then I'll check every screen and send you the new link. Open it on your phone and use **Share > Add to Home Screen** like before.
+Migration and backup tasks must use protected environment variables or GitHub Actions secrets for any elevated key. Never share passwords or secret keys in chat. Then verify the screens and sign-in flow on your own device. Open it on your phone and use **Share > Add to Home Screen** like before.
 You'll sign in with username **natalie** and the password I give you.
 
 ## 4. Daily backup (optional, 1 minute, free)

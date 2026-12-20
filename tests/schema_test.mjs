@@ -1,7 +1,7 @@
 // node tests/schema_test.mjs : runs supabase/schema.sql (twice) in PGlite (real Postgres compiled to WASM) on top of a tiny
 // stand-in for Supabase's auth/storage schemas, then checks the row-level security and friend rules as real users.
-import { PGlite } from '/tmp/npmv/node_modules/@electric-sql/pglite/dist/index.js';
-import { pgcrypto } from '/tmp/npmv/node_modules/@electric-sql/pglite/dist/contrib/pgcrypto.js';
+import { PGlite } from '@electric-sql/pglite';
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import fs from 'fs';
 const db = new PGlite({ extensions: { pgcrypto } });
 const stub = `
