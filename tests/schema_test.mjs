@@ -36,6 +36,10 @@ ok((await as(nick, 'select * from docs')).length === 0, "others can't read her d
 ok(await tryAs(nick, `insert into docs (user_id, kind, data) values ('${nat}', 'guests', '[]')`) !== null, "others can't write her docs");
 ok((await as(nick, `update docs set data = '[]' returning 1`)).length === 0, "others can't overwrite her docs");
 ok((await as(nat, `select username_available('natalie') a`))[0].a === false && (await as(nat, `select username_available('zed') a`))[0].a === true, 'username_available');
+await as(nick, `select social_request('eve')`);
+await as(eve, `select social_respond('nick', true)`);
+ok((await as(nick, `select are_friends('${nick}', '${eve}') f`))[0].f === true, 'a user can check a friendship involving herself');
+ok((await as(nat, `select are_friends('${nick}', '${eve}') f`))[0].f === false, 'a user cannot probe a friendship between two other people');
 ok((await as(nat, `select social_request('nick') s`))[0].s === 'requested', 'friend request sent');
 ok((await as(nick, `select social_me() m`))[0].m.incoming[0].username === 'natalie', 'nick sees incoming request');
 await as(nat, `select social_share('reading', 'r1', 'My spread', '{"cards":[1]}')`);
