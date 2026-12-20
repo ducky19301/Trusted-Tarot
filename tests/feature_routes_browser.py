@@ -24,6 +24,18 @@ def check(condition, message, failures):
         failures.append(message)
 
 
+def dismiss_habit_sheet(page):
+    # The app may show its once-daily reminders sheet during route navigation.
+    # Dismiss it through the same visible close control a person would tap.
+    close = page.locator('#hbSheet:not([hidden]) button[aria-label="Close"]')
+    if close.count() and close.first.is_visible():
+        close.first.click()
+        page.wait_for_function(
+            "() => { const sheet = document.getElementById('hbSheet'); return !sheet || sheet.hidden; }",
+            timeout=3000,
+        )
+
+
 def main():
     failures = []
     with sync_playwright() as p:
@@ -56,6 +68,7 @@ def main():
 
         # Visit every existing feature route and verify its actual tab/panel state.
         for tab in TABS:
+            dismiss_habit_sheet(page)
             tab_button = page.locator(f'[data-tab="{tab}"]')
             if tab in {"compat", "guests", "astro", "meditate", "friends"}:
                 page.locator("#moreBtn").click()
@@ -64,6 +77,7 @@ def main():
                 menu_item.click()
             else:
                 tab_button.click()
+            dismiss_habit_sheet(page)
             panel = page.locator(f"#panel-{tab}")
             page.wait_for_function(
                 "(id) => { const p = document.getElementById(id); return p && !p.hidden; }",
