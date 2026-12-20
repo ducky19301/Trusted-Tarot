@@ -99,9 +99,14 @@ alter table public.friend_requests enable row level security;
 alter table public.shares enable row level security;
 
 create or replace function public.are_friends(x uuid, y uuid) returns boolean
-language sql security definer set search_path = public stable as $$
-  select exists (select 1 from public.friendships where a = least(x, y) and b = greatest(x, y));
-$$;
+language sql security definer set search_path = public stable as $
+  -- A caller may inspect only a relationship that includes their own account.
+  -- This keeps the helper usable by RLS and the SECURITY DEFINER social API
+  -- without exposing the friendship graph as a general lookup endpoint.
+  select auth.uid() is not null
+     and auth.uid() in (x, y)
+     and exists (select 1 from public.friendships where a = least(x, y) and b = greatest(x, y));
+$;
 
 drop policy if exists "see own friendships" on public.friendships;
 create policy "see own friendships" on public.friendships for select to authenticated using (auth.uid() in (a, b));
