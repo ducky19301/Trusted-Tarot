@@ -47,7 +47,7 @@ test("the service worker caches the active mobile layout stylesheet", () => {
   const sw = read("public/sw.js");
   assert.match(sw, /\/themes\.css\?v=16/);
   assert.match(sw, /\/themes\.css\?v=16/);
-  assert.ok(sw.includes('"/themes.css?v=16"'));
+  assert.ok(sw.includes('"/themes.css?v=17"'));
   assert.ok(sw.includes("themes" + String.fromCharCode(92) + ".css"));
 });
 
