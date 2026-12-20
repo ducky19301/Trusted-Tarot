@@ -28,5 +28,5 @@ test("Practice dashboard calculates review counts from persisted review data", (
   assert.match(js, /Object\.values\(P\.reviews\)/);
   assert.match(js, /dueCount/);
   assert.match(js, /knownCount/);
-  assert.doesNotMatch(js, /\$\([^)]*\)\.forEach/, "single-element selector must not be treated as a collection");
+  assert.doesNotMatch(js, /(?<!\$)\$\([^)]*\)\.forEach/, "single-element selector must not be treated as a collection");
 });
