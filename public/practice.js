@@ -138,7 +138,7 @@
           </div>
         </section>
         <section class="practice-continue" aria-labelledby="practiceContinueTitle">
-          <div class="practice-continue-copy"><span class="label">CONTINUE LEARNING</span>
+          <div class="practice-continue-copy"><span class="label">Continue learning</span>
             <h3 id="practiceContinueTitle">${dueCount ? "Keep your memory fresh" : "Start a learning session"}</h3>
             <p>${dueCount ? `${dueCount} card${dueCount === 1 ? "" : "s"} ready for spaced review. A short session helps the meanings stick.` : "Begin with a guided lesson, then build confidence with flashcards and quizzes."}</p>
             <button type="button" class="btn btn-gold" id="practiceContinue">${dueCount ? "Continue reviewing" : "Start daily lesson"} <span aria-hidden="true">›</span></button>
