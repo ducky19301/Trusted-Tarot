@@ -125,7 +125,7 @@ def main():
         page.reload()
         page.wait_for_function("() => document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim() === 'Excluded'", timeout=5000)
         check(page.locator("#cohJournal .coh-pk-state").first.inner_text().strip() == "Excluded",
-              "past-reading inclusion choice persists after reload", failures)              "past-reading inclusion choice persists after reload", failures)
+              "past-reading inclusion choice persists after reload", failures)
 
         # Check the narrow layout at a smaller phone width too.
         page.set_viewport_size({"width": 320, "height": 740})
