@@ -204,18 +204,23 @@
 
     <!-- CARDS -->
     <section class="panel fit-panel" id="panel-cards" role="tabpanel" aria-labelledby="tab-cards" tabindex="-1" hidden>
-      <div class="library-bar">
-        <input type="search" id="cardSearch" placeholder="Search 78 cards…" aria-label="Search cards" />
-        <label class="card-sort"><span>Sort</span><select id="cardSort" aria-label="Sort cards"><option value="suit">By suit</option><option value="name">By card name</option></select></label>
-        <div class="chips" id="suitChips">
-          <button class="chip active" data-suit="all">All</button>
-          <button class="chip" data-suit="major">Major</button>
-          <button class="chip" data-suit="Wands">Wands</button>
-          <button class="chip" data-suit="Cups">Cups</button>
-          <button class="chip" data-suit="Swords">Swords</button>
-          <button class="chip" data-suit="Pentacles">Pentacles</button>
+      <div class="library-bar" data-layout-part="library-tools">
+        <div class="library-search-row">
+          <input type="search" id="cardSearch" placeholder="Search the 78-card library…" aria-label="Search cards" />
+          <label class="card-sort"><span>Sort</span><select id="cardSort" aria-label="Sort cards"><option value="suit">By suit</option><option value="name">By card name</option></select></label>
         </div>
-        <button class="chip res-btn" id="resBtn" type="button">📚 Resources</button>
+        <div class="library-filter-row">
+          <div class="chips" id="suitChips" role="group" aria-label="Filter cards by arcana or suit">
+            <button type="button" class="chip active" data-suit="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-suit="major" aria-pressed="false">Major</button>
+            <button type="button" class="chip" data-suit="Wands" aria-pressed="false">Wands</button>
+            <button type="button" class="chip" data-suit="Cups" aria-pressed="false">Cups</button>
+            <button type="button" class="chip" data-suit="Swords" aria-pressed="false">Swords</button>
+            <button type="button" class="chip" data-suit="Pentacles" aria-pressed="false">Pentacles</button>
+          </div>
+          <button class="chip res-btn" id="resBtn" type="button">Resources</button>
+        </div>
+        <p class="library-count" id="cardResultCount" role="status" aria-live="polite">78 cards</p>
       </div>
       <div class="grid" id="cardGrid"></div>
     </section>
