@@ -116,6 +116,12 @@ def main():
         page.set_viewport_size({"width": 320, "height": 740})
         cols320 = page.locator("#cardGrid .suit-grid").first.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
         check(cols320 >= 3, f"Cards stays compact on a 320px phone ({cols320} columns)", failures)
+        page.set_viewport_size({"width": 768, "height": 900})
+        cols768 = page.locator("#cardGrid .suit-grid").first.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+        check(cols768 >= 6, f"Cards expands to at least six columns on a tablet ({cols768})", failures)
+        page.set_viewport_size({"width": 1024, "height": 900})
+        cols1024 = page.locator("#cardGrid .suit-grid").first.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+        check(cols1024 >= 8, f"Cards expands to at least eight columns on desktop ({cols1024})", failures)
         page.set_viewport_size({"width": 390, "height": 844})
 
         # Past-reading tie-in choices must identify each reading, not just expose an unlabeled toggle.
