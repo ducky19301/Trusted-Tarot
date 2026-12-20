@@ -1165,3 +1165,15 @@ html[data-screen-layout] #panel-meditate .med-frame iframe { max-height:none; }
   #panel-cards .library-search-row { grid-template-columns:minmax(0,1fr); }
   #panel-cards .card-sort { justify-content:flex-end; }
 }
+
+/* Keep the compact library grid stronger than the older per-theme grid rules. */
+html[data-screen-layout] #panel-cards .suit-grid { grid-template-columns:repeat(8,minmax(0,1fr)); }
+@media(max-width:900px) {
+  html[data-screen-layout] #panel-cards .suit-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
+}
+@media(max-width:640px) {
+  html[data-screen-layout] #panel-cards .suit-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(max-width:350px) {
+  html[data-screen-layout] #panel-cards .suit-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
