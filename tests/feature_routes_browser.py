@@ -107,7 +107,7 @@ def main():
         page.locator(".date-chip").last().click()
         page.wait_for_function("() => document.querySelectorAll('#cohJournal [data-coh-ex]').length >= 2", timeout=5000)
         tiein_rows = page.locator("#cohJournal .coh-pk")
-        check(tiein_rows.count() >= 2, "Journal offers earlier synthetic readings for tie-in")
+        check(tiein_rows.count() >= 2, "Journal offers earlier synthetic readings for tie-in", failures)
         tiein_text = " ".join(tiein_rows.all_text_contents())
         check("Dec 16" in tiein_text and "The Star" in tiein_text and "Dec 17" in tiein_text and "The Moon" in tiein_text,
               "each past-reading toggle visibly identifies its date and cards", failures)
