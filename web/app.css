@@ -1460,3 +1460,121 @@ html[data-theme="light"] .tj-btn.pri{color:#fff;background:linear-gradient(180de
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Cards library redesign: compact, consistent browsing across every appearance theme. */
+#panel-cards #cardGrid {
+  display:block !important;
+  width:100%;
+  min-width:0;
+}
+#panel-cards #cardGrid > .suit-group {
+  display:block;
+  width:100%;
+  min-width:0;
+  margin:.45rem 0 .85rem;
+}
+#panel-cards #cardGrid .suit-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(108px,1fr));
+  gap:clamp(.45rem,1.2vw,.8rem);
+  align-items:start;
+  min-width:0;
+}
+#panel-cards #cardGrid .tile {
+  display:block;
+  min-width:0;
+  width:100%;
+  padding:0;
+  border-radius:10px;
+  text-align:center;
+}
+#panel-cards #cardGrid .tile img {
+  display:block;
+  width:100%;
+  aspect-ratio: .68;
+  object-fit:cover;
+  border-radius:9px;
+  box-shadow:0 4px 12px rgba(0,0,0,.28);
+}
+#panel-cards #cardGrid .tile span {
+  display:-webkit-box;
+  min-height:2.35em;
+  margin:.28rem .05rem 0;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  font-size:.7rem;
+  line-height:1.18;
+  overflow-wrap:anywhere;
+}
+#panel-cards #cardGrid .tile:focus-visible img,
+#panel-cards #cardGrid .tile:active img {
+  outline:2px solid var(--gold-soft);
+  outline-offset:2px;
+}
+#panel-cards .suit-heading {
+  min-height:40px;
+  margin:0 0 .5rem;
+  padding:.4rem .7rem;
+  font-size:.9rem;
+}
+@media (min-width:900px) {
+  #panel-cards #cardGrid .suit-grid {
+    grid-template-columns:repeat(auto-fill,minmax(116px,1fr));
+    gap:.8rem;
+  }
+}
+@media (max-width:640px) {
+  #panel-cards .library-bar {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:.45rem;
+    padding:.35rem .1rem .5rem;
+  }
+  #panel-cards .library-bar > input {
+    grid-column:1;
+    width:100%;
+    min-width:0;
+    min-height:42px;
+  }
+  #panel-cards .library-bar .card-sort {
+    grid-column:2;
+    white-space:nowrap;
+  }
+  #panel-cards .library-bar .chips {
+    grid-column:1 / -1;
+    display:flex;
+    flex-wrap:nowrap;
+    max-width:100%;
+    gap:.35rem;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:.1rem .05rem .3rem;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-x;
+  }
+  #panel-cards .library-bar .chips::-webkit-scrollbar { display:none; }
+  #panel-cards .library-bar .chip {
+    flex:0 0 auto;
+    min-height:36px;
+    padding:.3rem .6rem;
+    font-size:.72rem;
+  }
+  #panel-cards .library-bar #resBtn {
+    grid-column:1 / -1;
+    justify-self:start;
+    min-height:36px;
+  }
+  #panel-cards #cardGrid .suit-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:.55rem .45rem;
+  }
+  #panel-cards #cardGrid .tile span { font-size:.68rem; }
+}
+@media (max-width:360px) {
+  #panel-cards #cardGrid .suit-grid { gap:.45rem .35rem; }
+  #panel-cards #cardGrid .tile span { font-size:.64rem; }
+}
