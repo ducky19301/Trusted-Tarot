@@ -118,36 +118,14 @@ def main():
               "each past-reading toggle has a separate visible reading description", failures)
         check(tiein_rows.locator(".coh-pk-state").count() == tiein_rows.count(),
               "each past-reading toggle states whether that reading is included", failures)
-        before_toggle = page.evaluate("""() => ({
-          checked: document.querySelector('#cohJournal .coh-pk input')?.checked,
-          state: document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim(),
-          key: document.querySelector('#cohJournal .coh-pk input')?.dataset.cohEx,
-          stored: localStorage.getItem('tt.coh.ex.2026-12-18')
-        })""")
-        print("TIEIN_BEFORE", before_toggle)
         tiein_rows.first.locator("input").uncheck()
-        page.wait_for_timeout(100)
-        after_toggle = page.evaluate("""() => ({
-          checked: document.querySelector('#cohJournal .coh-pk input')?.checked,
-          state: document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim(),
-          key: document.querySelector('#cohJournal .coh-pk input')?.dataset.cohEx,
-          stored: localStorage.getItem('tt.coh.ex.2026-12-18')
-        })""")
-        print("TIEIN_AFTER", after_toggle)
-        check(after_toggle["state"] == "Excluded",
+        page.wait_for_function("() => document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim() === 'Excluded'", timeout=3000)
+        check(page.locator("#cohJournal .coh-pk-state").first.inner_text().strip() == "Excluded",
               "changing a past-reading toggle updates its visible state", failures)
         page.reload()
-        page.wait_for_function("() => !!document.querySelector('#cohJournal .coh-pk-state')", timeout=5000)
-        after_reload = page.evaluate("""() => ({
-          date: document.querySelector('#jPage .page-date')?.textContent,
-          state: document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim(),
-          key: document.querySelector('#cohJournal .coh-pk input')?.dataset.cohEx,
-          stored: localStorage.getItem('tt.coh.ex.2026-12-18'),
-          chips: [...document.querySelectorAll('#jDates .date-chip')].map(x => x.textContent.trim())
-        })""")
-        print("TIEIN_RELOAD", after_reload)
-        check(after_reload["state"] == "Excluded",
-              "past-reading inclusion choice persists after reload", failures)
+        page.wait_for_function("() => document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim() === 'Excluded'", timeout=5000)
+        check(page.locator("#cohJournal .coh-pk-state").first.inner_text().strip() == "Excluded",
+              "past-reading inclusion choice persists after reload", failures)              "past-reading inclusion choice persists after reload", failures)
 
         # Check the narrow layout at a smaller phone width too.
         page.set_viewport_size({"width": 320, "height": 740})
