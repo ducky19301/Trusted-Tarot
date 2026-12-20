@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Mobile browser smoke/acceptance checks for all nine Trusted Tarot feature routes.
+
+Uses only the in-browser Supabase test double and synthetic test data. It never
+contacts the production Supabase project or reads migration/export personal data.
+"""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+MOCK = (ROOT / "tests" / "mock-supabase.js").read_text()
+BASE = "http://127.0.0.1:8097"
+SEED = {
+    "profile": {"display": "Browser Test", "birth": {"y": 1997, "m": 3, "d": 7}},
+    "docs": {}
+}
+TABS = ["today", "journal", "compat", "guests", "cards", "practice", "astro", "meditate", "friends"]
+
+
+def check(condition, message, failures):
+    print(("PASS " if condition else "FAIL ") + message)
+    if not condition:
+        failures.append(message)
+
+
+def main():
+    failures = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        context = browser.new_context(
+            viewport={"width": 390, "height": 844},
+            device_scale_factor=2,
+            is_mobile=True,
+            has_touch=True,
+            service_workers="block",
+        )
+        context.add_init_script("window.MOCK_SEED = " + repr(SEED).replace("'", '"') + ";")
+        context.route("**/vendor/supabase.js*", lambda route: route.fulfill(
+            status=200, content_type="text/javascript", body=MOCK
+        ))
+        context.route("https://fonts.googleapis.com/**", lambda route: route.abort())
+        context.route("https://fonts.gstatic.com/**", lambda route: route.abort())
+        page = context.new_page()
+        page_errors = []
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+        page.on("dialog", lambda dialog: dialog.accept())
+        page.goto(BASE + "/#today")
+        page.wait_for_url("**/login**", timeout=8000)
+        page.fill("#un", "natalie")
+        page.fill("#pw", "test-password-1")
+        page.click("#go")
+        page.wait_for_url("**/#today", timeout=8000)
+        page.wait_for_selector("#panel-today", state="visible", timeout=8000)
+        check(page.locator("#panel-today").is_visible(), "synthetic account reaches Today", failures)
+
+        # Visit every existing feature route and verify its actual tab/panel state.
+        for tab in TABS:
+            page.locator(f'[data-tab="{tab}"]').click(force=True)
+            panel = page.locator(f"#panel-{tab}")
+            page.wait_for_function(
+                "(id) => { const p = document.getElementById(id); return p && !p.hidden; }",
+                arg=f"panel-{tab}",
+                timeout=5000,
+            )
+            selected = page.locator(f'[data-tab="{tab}"]').get_attribute("aria-selected")
+            dims = page.evaluate("""() => ({
+              viewport: document.documentElement.clientWidth,
+              content: document.documentElement.scrollWidth,
+              panel: [...document.querySelectorAll('.panel')].find(p => !p.hidden)?.id || null
+            })""")
+            check(panel.is_visible(), f"{tab}: panel becomes visible", failures)
+            check(selected == "true", f"{tab}: navigation exposes selected state", failures)
+            check(dims["content"] <= dims["viewport"], f"{tab}: no horizontal overflow at 390px", failures)
+            check(dims["panel"] == f"panel-{tab}", f"{tab}: only the requested feature panel is active", failures)
+
+        # Check the narrow layout at a smaller phone width too.
+        page.set_viewport_size({"width": 320, "height": 740})
+        page.locator('[data-tab="today"]').click(force=True)
+        page.wait_for_timeout(150)
+        narrow = page.evaluate("() => ({w: document.documentElement.clientWidth, s: document.documentElement.scrollWidth})")
+        check(narrow["s"] <= narrow["w"], "Today remains within a 320px phone viewport", failures)
+
+        # Verify the app can return to a saved route after a reload without losing auth.
+        page.locator('[data-tab="journal"]').click(force=True)
+        page.wait_for_timeout(150)
+        page.reload()
+        page.wait_for_timeout(700)
+        check(page.locator("#panel-journal").is_visible(), "authenticated Journal route survives reload", failures)
+        check("/login" not in page.url, "reload retains the synthetic signed-in session", failures)
+        check(not page_errors, "no uncaught browser exceptions: " + "; ".join(page_errors[:3]), failures)
+        context.close()
+        browser.close()
+
+    print(f"\\n{len(failures)} FAILED: {failures}" if failures else "\\nall nine feature-route browser checks passed")
+    raise SystemExit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()
