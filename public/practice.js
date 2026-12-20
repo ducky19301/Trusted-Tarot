@@ -182,7 +182,7 @@
       renderMode();
       if (V.mode) $("#modeArea").scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
     }));
-    $$("#[data-spc]").forEach((b) => b.addEventListener("click", () => { SP.count = Number(b.dataset.spc); resetSP(); renderPracticeHome(); $("#practiceHandsOn").open = true; }));
+    $("[data-spc]").forEach((b) => b.addEventListener("click", () => { SP.count = Number(b.dataset.spc); resetSP(); renderPracticeHome(); $("#practiceHandsOn").open = true; }));
     $("#spOwn").addEventListener("change", (e) => { SP.own = e.target.checked; resetSP(); renderPracticeHome(); $("#practiceHandsOn").open = true; });
     $("#spRev").addEventListener("change", (e) => { SP.reversals = e.target.checked; e.target.closest(".switch").classList.toggle("on", SP.reversals); });
     renderSP();
