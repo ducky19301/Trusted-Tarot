@@ -1586,7 +1586,11 @@
     $$(".tile", $("#cardGrid")).forEach((t) => t.addEventListener("click", () => openCard(t.dataset.id)));
     $$("[data-suit-jump]", $("#cardGrid")).forEach((b) => b.addEventListener("click", () => {
       S.suit = b.dataset.suitJump;
-      $$("#suitChips .chip").forEach((x) => x.classList.toggle("active", x.dataset.suit === S.suit));
+      $("#suitChips .chip").forEach((x) => {
+        const active = x.dataset.suit === S.suit;
+        x.classList.toggle("active", active);
+        x.setAttribute("aria-pressed", String(active));
+      });
       renderLibrary();
     }));
   }
