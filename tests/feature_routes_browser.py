@@ -119,12 +119,15 @@ def main():
         check(tiein_rows.locator(".coh-pk-state").count() == tiein_rows.count(),
               "each past-reading toggle states whether that reading is included", failures)
         tiein_rows.first.locator("input").uncheck()
-        page.wait_for_function("() => document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim() === 'Excluded'", timeout=3000)
-        check(page.locator("#cohJournal .coh-pk-state").first.inner_text().strip() == "Excluded",
+        page.wait_for_timeout(100)
+        toggle_state = page.evaluate("() => document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim()")
+        check(toggle_state == "Excluded",
               "changing a past-reading toggle updates its visible state", failures)
         page.reload()
-        page.wait_for_function("() => document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim() === 'Excluded'", timeout=5000)
-        check(page.locator("#cohJournal .coh-pk-state").first.inner_text().strip() == "Excluded",
+        page.wait_for_function("() => !!document.querySelector('#cohJournal .coh-pk-state')", timeout=5000)
+        page.wait_for_timeout(100)
+        persisted_state = page.evaluate("() => document.querySelector('#cohJournal .coh-pk-state')?.textContent.trim()")
+        check(persisted_state == "Excluded",
               "past-reading inclusion choice persists after reload", failures)
 
         # Check the narrow layout at a smaller phone width too.
