@@ -1413,6 +1413,26 @@ html[data-theme="light"] .tj-btn.pri{color:#fff;background:linear-gradient(180de
 }
 
 
+/* Journal: keep the app chrome fixed, but let the complete journal page scroll on phones. */
+@media (max-width: 640px) {
+  #panel-journal.fit-panel:not([hidden]) {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+  #panel-journal .book { max-height: none; overflow: visible; }
+  #panel-journal .page { min-height: 0; }
+}
+
+
 /* Today expanded reading layout: keep long meanings and flipped cards in normal document flow. */
 @media (max-width: 640px) {
   #panel-today .stage {
@@ -1425,5 +1445,38 @@ html[data-theme="light"] .tj-btn.pri{color:#fff;background:linear-gradient(180de
     max-height: none !important;
     overflow: visible !important;
     overscroll-behavior: auto;
+  }
+}
+
+/* Wave 6: compact, consistent card-library layout and clearer keyboard focus. */
+#panel-cards #cardGrid .suit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: clamp(.45rem, 1.5vw, .8rem);
+  align-items: start;
+}
+#panel-cards #cardGrid .tile {
+  min-width: 0;
+  width: 100%;
+}
+#panel-cards #cardGrid .suit-group {
+  min-width: 0;
+}
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 3px;
+}
+@media (max-width: 420px) {
+  #panel-cards #cardGrid .suit-grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: .4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
 }
