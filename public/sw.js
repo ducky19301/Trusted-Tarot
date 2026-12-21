@@ -1,7 +1,7 @@
 /* Tarot service worker: caches the static app shell (plus, since v10, the last good copy of read-only /api GETs for link drops) so the app opens instantly.
    Never caches /api writes, uploads, journal PDF/images, meditate audio, login/logout or anything private.
    Bump VERSION whenever index.html / app.css / app.js / practice*.js change so phones pick up the update. */
-const VERSION = "tarot-shell-v45";
+const VERSION = "tarot-settings-redesign-22";
 const NG = {};
 const SHELL = [
   "/", "/app.css?v=41", "/themes.css?v=15", "/app.js?v=43",
