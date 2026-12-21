@@ -15,9 +15,9 @@ test("appearance settings expose a richer validated theme and customization cata
 test("settings use a draft preview and explicit save or discard instead of persisting every tap", () => {
   const js = read("public/settings.js");
   assert.match(js, /AP\.preview\(/);
-  assert.match(js, /Save changes/);
+  assert.match(js, /Save theme/);
   assert.match(js, /Discard changes/);
-  assert.match(js, /draft/);
+  assert.match(js, /draft/);\n  assert.match(js, /data-save-theme/);\n  assert.match(js, /data-discard-theme/);
   assert.match(js, /data-ap/);
 });
 
@@ -25,8 +25,8 @@ test("settings controls are wired through delegated handlers and remain keyboard
   const js = read("public/settings.js");
   assert.match(js, /addEventListener\(["']click["']/);
   assert.match(js, /addEventListener\(["']change["']/);
-  assert.match(js, /aria-pressed/);
-  assert.match(js, /keydown/);
+  assert.match(js, /aria-checked/);
+  assert.match(js, /keydown/);\n  assert.match(js, /ArrowRight/);
 });
 
 test("web and public appearance assets remain in parity", () => {
