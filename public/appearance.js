@@ -18,9 +18,19 @@
     contrast: [["standard","Standard"],["high","High contrast"],["soft","Soft contrast"]],
     lineSpacing: [["compact","Compact"],["normal","Normal"],["relaxed","Relaxed"]],
   };
-  const DEFAULTS = { designTheme:"celestial",theme:"dark",accent:"theme",palette:"theme",background:"stars",cardback:"moon",size:"m",typeface:"classic",stars:true,motion:false,density:"comfortable",corners:"soft",contrast:"standard",lineSpacing:"normal" };
+  const DEFAULTS = { appearanceVersion:2, designTheme:"celestial",theme:"dark",accent:"theme",palette:"theme",background:"stars",cardback:"moon",size:"m",typeface:"classic",stars:true,motion:false,density:"comfortable",corners:"soft",contrast:"standard",lineSpacing:"normal" };
   const valid = (k,v) => k === "stars" || k === "motion" ? typeof v === "boolean" : (OPTIONS[k] || []).some(([x]) => x === v);
-  function clean(p) { const o = { ...DEFAULTS }; for (const k of Object.keys(DEFAULTS)) if (p && valid(k,p[k])) o[k] = p[k]; return o; }
+  function clean(p) {
+    // Version 2 replaces the old implicit Gold + Classic defaults with each design theme's native palette.
+    if (p && p.appearanceVersion !== 2 && p.accent === "gold" && p.palette === "classic") p = { ...p, accent: "theme", palette: "theme" };
+    const o = { ...DEFAULTS };
+    for (const k of Object.keys(DEFAULTS)) {
+      if (k === "appearanceVersion") continue;
+      if (p && valid(k,p[k])) o[k] = p[k];
+    }
+    o.appearanceVersion = 2;
+    return o;
+  }
   function load() { try { return clean(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (_) { return { ...DEFAULTS }; } }
   const mq = root.matchMedia ? root.matchMedia("(prefers-color-scheme: light)") : null;
   function apply(p) {
