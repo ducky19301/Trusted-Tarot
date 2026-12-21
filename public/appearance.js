@@ -5,23 +5,28 @@
   "use strict";
   const KEY = "tt-appearance";
   const OPTIONS = {
-    designTheme: [["celestial", "Celestial Luxe"], ["editorial", "Mystic Editorial"], ["cosmic", "Modern Cosmic"]],
-    theme: [["system", "Match device"], ["dark", "Dark"], ["light", "Light"]],
-    accent: [["gold", "Gold"], ["rose", "Rose"], ["teal", "Teal"], ["violet", "Violet"], ["silver", "Silver"]],
-    cardback: [["moon", "Moon"], ["sun", "Sun"], ["star", "Star"], ["plain", "Plain"]],
-    size: [["s", "Small"], ["m", "Medium"], ["l", "Large"], ["xl", "Extra large"]],
-    typeface: [["classic", "Classic serif"], ["modern", "Modern sans"], ["readable", "Easy-read"]],
-    density: [["comfortable", "Comfortable"], ["compact", "Compact"]],
+    designTheme: [["celestial","Celestial Luxe"],["editorial","Mystic Editorial"],["cosmic","Modern Cosmic"],["botanical","Botanical Grimoire"],["nocturne","Nocturne"],["solar","Solar Temple"],["ocean","Moonlit Ocean"],["rosewater","Rosewater Atelier"]],
+    theme: [["system","Match device"],["dark","Dark"],["light","Light"]],
+    accent: [["gold","Gold"],["rose","Rose"],["teal","Teal"],["violet","Violet"],["silver","Silver"],["emerald","Emerald"],["plum","Plum"],["cobalt","Cobalt"],["coral","Coral"],["mint","Mint"]],
+    palette: [["classic","Classic"],["twilight","Twilight"],["forest","Forest"],["ember","Ember"],["ocean","Ocean"],["monochrome","Monochrome"]],
+    background: [["stars","Starfield"],["nebula","Nebula"],["parchment","Parchment"],["gradient","Soft gradient"],["plain","Minimal"]],
+    cardback: [["moon","Moon"],["sun","Sun"],["star","Star"],["botanical","Botanical"],["galaxy","Galaxy"],["constellation","Constellation"],["geometry","Geometry"],["plain","Plain"]],
+    size: [["s","Small"],["m","Medium"],["l","Large"],["xl","Extra large"]],
+    typeface: [["classic","Classic serif"],["modern","Modern sans"],["readable","Easy-read"],["elegant","Elegant serif"],["mono","Monospace"]],
+    density: [["comfortable","Comfortable"],["balanced","Balanced"],["compact","Compact"]],
+    corners: [["soft","Soft"],["rounded","Rounded"],["sharp","Square"]],
+    contrast: [["standard","Standard"],["high","High contrast"],["soft","Soft contrast"]],
+    lineSpacing: [["compact","Compact"],["normal","Normal"],["relaxed","Relaxed"]],
   };
-  const DEFAULTS = { designTheme: "celestial", theme: "dark", accent: "gold", cardback: "moon", size: "m", typeface: "classic", stars: true, motion: false, density: "comfortable" };
-  const valid = (k, v) => k === "stars" || k === "motion" ? typeof v === "boolean" : (OPTIONS[k] || []).some(([x]) => x === v);
-  function clean(p) { const o = { ...DEFAULTS }; for (const k of Object.keys(DEFAULTS)) if (p && valid(k, p[k])) o[k] = p[k]; return o; }
+  const DEFAULTS = { designTheme:"celestial",theme:"dark",accent:"gold",palette:"classic",background:"stars",cardback:"moon",size:"m",typeface:"classic",stars:true,motion:false,density:"comfortable",corners:"soft",contrast:"standard",lineSpacing:"normal" };
+  const valid = (k,v) => k === "stars" || k === "motion" ? typeof v === "boolean" : (OPTIONS[k] || []).some(([x]) => x === v);
+  function clean(p) { const o = { ...DEFAULTS }; for (const k of Object.keys(DEFAULTS)) if (p && valid(k,p[k])) o[k] = p[k]; return o; }
   function load() { try { return clean(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (_) { return { ...DEFAULTS }; } }
   const mq = root.matchMedia ? root.matchMedia("(prefers-color-scheme: light)") : null;
   function apply(p) {
     p = clean(p); const h = document.documentElement;
     const theme = p.theme === "system" ? (mq && mq.matches ? "light" : "dark") : p.theme;
-    Object.assign(h.dataset, { designTheme: p.designTheme, screenLayout: p.designTheme, theme, accent: p.accent, cardback: p.cardback, size: p.size, typeface: p.typeface, stars: p.stars ? "on" : "off", motion: p.motion ? "reduce" : "full", density: p.density });
+    Object.assign(h.dataset, { designTheme:p.designTheme,screenLayout:p.designTheme,theme,accent:p.accent,palette:p.palette,background:p.background,cardback:p.cardback,size:p.size,typeface:p.typeface,stars:p.stars?"on":"off",motion:p.motion?"reduce":"full",density:p.density,corners:p.corners,contrast:p.contrast,lineSpacing:p.lineSpacing });
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = theme === "light" ? "#f6f1e7" : "#07060f";
     return p;
   }
