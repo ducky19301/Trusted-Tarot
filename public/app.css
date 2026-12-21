@@ -983,6 +983,11 @@ html[data-theme="light"] input, html[data-theme="light"] textarea, html[data-the
 /* text size + typeface */
 html[data-size="s"] { --fs: 14.5px; } html[data-size="l"] { --fs: 17.5px; } html[data-size="xl"] { --fs: 19.5px; }
 html[data-typeface="modern"] { --serif: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif; }
+html[data-typeface="elegant"] { --serif: "Playfair Display", Georgia, serif; }
+html[data-typeface="mono"] { --serif: "IBM Plex Mono", monospace; --sans: "IBM Plex Mono", monospace; }
+html[data-typeface="readable"] { --serif: Georgia, serif; --sans: Arial, Helvetica, sans-serif; --fs: 18px; }
+html[data-density="balanced"] { --space: .88; }
+html[data-density="compact"] { --space: .72; }
 html[data-typeface="readable"] { --serif: Verdana, "Atkinson Hyperlegible", system-ui, sans-serif; --sans: Verdana, "Atkinson Hyperlegible", system-ui, sans-serif; letter-spacing: .01em; }
 html[data-typeface="readable"] body { line-height: 1.7; }
 
