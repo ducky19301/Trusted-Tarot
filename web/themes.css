@@ -1359,3 +1359,54 @@ html[data-design-theme] .face.back {
   color:var(--tt-accent); border-color:var(--tt-border);
   background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--tt-accent) 24%,transparent) 0 14%,transparent 15%),repeating-linear-gradient(45deg,color-mix(in srgb,var(--tt-accent) 8%,transparent) 0 2px,transparent 2px 14px),linear-gradient(160deg,var(--tt-surface-2),var(--tt-page));
 }
+
+/* Color-mode overlay: preserve the chosen theme's accent and geometry while switching
+   every shared surface and text role together for explicit Light/Dark/System mode. */
+html[data-design-theme][data-theme="light"] {
+  --tt-page:#f5f1e8; --tt-surface:#fffdf8; --tt-surface-2:#eee8dc; --tt-text:#241f2a;
+  --tt-muted:#5b5360; --tt-border:#b7aeb7; --tt-card-face-bg:#fffdf8;
+  --tt-card-face-text:#241f2a; --tt-modal-bg:#fffdf8;
+}
+html[data-design-theme][data-theme="dark"] {
+  --tt-page:#0d0c14; --tt-surface:#191724; --tt-surface-2:#242133; --tt-text:#f4f0f8;
+  --tt-muted:#c5bdcf; --tt-border:#62596e; --tt-card-face-bg:#f2ebdd;
+  --tt-card-face-text:#241f22; --tt-modal-bg:#191724;
+}
+html[data-design-theme][data-theme="light"] body {
+  color:var(--tt-text)!important; background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--tt-accent) 12%,transparent),transparent 60%),var(--tt-page)!important;
+}
+html[data-design-theme][data-theme="dark"] body {
+  color:var(--tt-text)!important; background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--tt-accent) 18%,transparent),transparent 58%),var(--tt-page)!important;
+}
+html[data-design-theme][data-theme] :is(.panel,.pick,.entry-card,.reading,.astro-day,.profile-head,.save-box,.photo-box,.waiting,.new-reading,.queue,.modal-card,.tj-modal,.cx-sheet) {
+  color:var(--tt-text)!important; background:var(--tt-surface)!important; border-color:var(--tt-border)!important;
+}
+html[data-design-theme][data-theme] :is(.panel,.modal-card,.tj-modal,.cx-sheet) :is(h1,h2,h3,h4,strong,b) { color:var(--tt-text)!important; }
+html[data-design-theme][data-theme] :is(.panel,.modal-card,.tj-modal,.cx-sheet) :is(p,li,label,small,.muted,.hint,.tag,.intro,.field) { color:var(--tt-muted); }
+html[data-design-theme][data-theme] .eyebrow,
+html[data-design-theme][data-theme] .pick-label,
+html[data-design-theme][data-theme] .slot-label,
+html[data-design-theme][data-theme] .label { color:var(--tt-accent)!important; }
+html[data-design-theme][data-theme] :is(input,textarea,select) {
+  color:var(--tt-text)!important; background:var(--tt-surface-2)!important; border-color:var(--tt-border)!important;
+}
+html[data-design-theme][data-theme] .face.front {
+  color:var(--tt-card-face-text)!important; background:var(--tt-card-face-bg)!important;
+}
+html[data-design-theme][data-theme] .face.front * { color:var(--tt-card-face-text)!important; }
+html[data-design-theme][data-theme] .btn-gold {
+  color:var(--tt-accent-contrast)!important; background:var(--tt-accent)!important;
+}
+html[data-design-theme][data-theme] .btn-ghost,
+html[data-design-theme][data-theme] .seg-btn,
+html[data-design-theme][data-theme] .chip,
+html[data-design-theme][data-theme] .tab,
+html[data-design-theme][data-theme] .person {
+  color:var(--tt-text); background:var(--tt-surface-2); border-color:var(--tt-border);
+}
+html[data-design-theme][data-theme] .tab.active,
+html[data-design-theme][data-theme] .seg-btn.active,
+html[data-design-theme][data-theme] .chip.active,
+html[data-design-theme][data-theme] .person.active {
+  color:var(--tt-accent-contrast)!important; background:var(--tt-accent)!important; border-color:var(--tt-accent)!important;
+}
