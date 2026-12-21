@@ -64,3 +64,27 @@ test("every user-selectable accent keeps white button text at WCAG AA contrast",
   const colors = ["#8c641c","#68509f","#356b4b","#a94d36","#1e687f","#68717d","#8a641c","#98566c","#247f7b","#7056a6","#68717d","#356b4b","#75466f","#285ba5","#a94d36","#267b62"];
   for (const color of colors) assert.ok(contrast("#ffffff",color) >= 4.5, color + " accent button contrast");
 });
+
+test("light and dark color modes switch shared surfaces and header text as a unit", () => {
+  assert.match(css,/html\\[data-design-theme\\]\\[data-theme="light"\\] \\{/);
+  assert.match(css,/html\\[data-design-theme\\]\\[data-theme="dark"\\] \\{/);
+  assert.match(css,/--tt-page:#f5f1e8/);
+  assert.match(css,/--tt-page:#0d0c14/);
+  assert.match(css,/html\\[data-design-theme\\]\\[data-theme\\] \\.header h1/);
+  assert.match(css,/html\\[data-design-theme\\]\\[data-theme\\] \\.face\\.front/);
+  assert.match(css,/background:var\\(--tt-surface\\)!important/);
+});
+
+test("light and dark mode semantic text and card pairs meet WCAG AA", () => {
+  const modes = [
+    {page:"#f5f1e8",surface:"#fffdf8",text:"#241f2a",muted:"#5b5360",card:"#fffdf8",cardText:"#241f2a"},
+    {page:"#0d0c14",surface:"#191724",text:"#f4f0f8",muted:"#c5bdcf",card:"#f2ebdd",cardText:"#241f22"}
+  ];
+  for (const m of modes) {
+    assert.ok(contrast(m.text,m.page)>=4.5);
+    assert.ok(contrast(m.text,m.surface)>=4.5);
+    assert.ok(contrast(m.muted,m.page)>=4.5);
+    assert.ok(contrast(m.muted,m.surface)>=4.5);
+    assert.ok(contrast(m.cardText,m.card)>=4.5);
+  }
+});
