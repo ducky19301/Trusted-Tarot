@@ -5,6 +5,8 @@ const path = require("node:path");
 const root = path.join(__dirname, "..", "..");
 const css = fs.readFileSync(path.join(root, "public/themes.css"), "utf8");
 const mirror = fs.readFileSync(path.join(root, "web/themes.css"), "utf8");
+const appearance = fs.readFileSync(path.join(root, "public/appearance.js"), "utf8");
+const appearanceMirror = fs.readFileSync(path.join(root, "web/appearance.js"), "utf8");
 const themes = ["celestial","editorial","cosmic","botanical","nocturne","solar","ocean","rosewater"];
 
 function luminance(hex) {
@@ -48,3 +50,15 @@ test("all shared app surfaces and controls consume theme tokens instead of fixed
 });
 
 test("public and web theme stylesheets stay identical", () => assert.equal(css,mirror));
+
+test("new installs inherit each design theme's own colors unless the user chooses an override", () => {
+  assert.match(appearance,/accent:"theme",palette:"theme"/);
+  assert.match(appearance,/\["theme","Use theme colors"\]/);
+  assert.match(appearance,/\["theme","Theme palette"\]/);
+  assert.equal(appearance,appearanceMirror);
+});
+
+test("every user-selectable accent keeps white button text at WCAG AA contrast", () => {
+  const colors = ["#8c641c","#68509f","#356b4b","#a94d36","#1e687f","#68717d","#8a641c","#98566c","#247f7b","#7056a6","#68717d","#356b4b","#75466f","#285ba5","#a94d36","#267b62"];
+  for (const color of colors) assert.ok(contrast("#ffffff",color) >= 4.5, color + " accent button contrast");
+});
