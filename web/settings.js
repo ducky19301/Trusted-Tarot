@@ -1,4 +1,5 @@
-/* Trusted Tarot — accessible Settings sheet with previewable, explicitly saved appearance drafts. */
+/* Trusted Tarot — Settings sheet (Appearance + My chart). Private app: no account settings here; nothing leaves this browser.
+   Appearance values come from appearance.js (window.TAROT_APPEARANCE). */
 (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
@@ -37,9 +38,14 @@
       `<button type="button" role="radio" aria-checked="${draft[k] === v}" tabindex="${draft[k] === v ? 0 : -1}" class="tj-opt${draft[k] === v ? " on" : ""}" data-ap="${k}" data-v="${v}">${k === "accent" ? `<i class="tj-sw sw-${v}" aria-hidden="true"></i>` : ""}${t}</button>`).join("")}</div></div>`;
     const tog = (k, label, help) => `<label class="tj-check"><input type="checkbox" data-apc="${k}" ${draft[k] ? "checked" : ""} aria-describedby="st-help-${k}"> <span>${label}<small id="st-help-${k}">${help}</small></span></label>`;
     const designThemes = [
-      ["celestial", "Celestial Luxe", "Midnight velvet · gilded tarot · lunar ornament", "✦", "celestial"],
-      ["editorial", "Mystic Editorial", "Warm parchment · ink · antique botanical motifs", "☾", "editorial"],
-      ["cosmic", "Modern Cosmic", "Jewel tones · vivid planets · zodiac geometry", "☼", "cosmic"]
+      ["celestial","Celestial Luxe","Midnight velvet, antique gold and lunar engraving","✦","celestial"],
+      ["editorial","Mystic Editorial","Warm parchment, ink and archival details","☾","editorial"],
+      ["cosmic","Modern Cosmic","Jewel tones, vivid planets and zodiac geometry","☼","cosmic"],
+      ["botanical","Botanical Grimoire","Deep evergreen, moss and illustrated botanicals","❧","botanical"],
+      ["nocturne","Nocturne","Ink-black surfaces, silver light and quiet contrast","✧","nocturne"],
+      ["solar","Solar Temple","Warm terracotta, sunlit amber and sacred geometry","☀","solar"],
+      ["ocean","Moonlit Ocean","Deep blue, sea glass and luminous tides","≈","ocean"],
+      ["rosewater","Rosewater Atelier","Dusty rose, soft mauve and delicate metallics","❀","rosewater"]
     ];
     const designPicker = `<div class="tj-design-picker" role="radiogroup" aria-label="Design style">${designThemes.map(([v, name, desc, glyph, cls]) =>
       `<button type="button" role="radio" aria-checked="${draft.designTheme === v}" tabindex="${draft.designTheme === v ? 0 : -1}" class="tj-design-card ${cls}${draft.designTheme === v ? " on" : ""}" data-design-theme="${v}">
@@ -51,7 +57,7 @@
       <div class="tj-save-row"><button class="tj-btn pri" id="save-theme-top" type="button" data-save-theme disabled>Theme saved</button><span class="tj-save-note">Available here and at the bottom.</span></div>
       ${designPicker}
       <div class="tj-subsettings"><h3>Personalize your display</h3>
-      ${seg("theme", "Color mode")} ${seg("accent", "Accent color")}${seg("cardback", "Card back")}${seg("size", "Text size")}${seg("typeface", "Typeface")}${seg("density", "Spacing")}
+      <div class="tj-setting-group"><h4>Color and atmosphere</h4>\n      \${seg("theme","Color mode")} \${seg("palette","Color palette")} \${seg("accent","Accent color")} \${seg("background","Background style")}\n      </div><div class="tj-setting-group"><h4>Cards and typography</h4>\n      \${seg("cardback","Card back")} \${seg("typeface","Typeface")} \${seg("size","Text size")}\n      </div><div class="tj-setting-group"><h4>Layout and readability</h4>\n      \${seg("density","Content spacing")} \${seg("corners","Corner style")} \${seg("contrast","Contrast")} \${seg("lineSpacing","Line spacing")}\n      </div>
       <div class="tj-live-preview" id="st-preview" aria-live="polite"></div>
       <div class="tj-access-group"><h4>Comfort and accessibility</h4>
       ${tog("stars", "Starfield background", "Turn decorative stars on or off.")}${tog("motion", "Reduce motion", "Minimizes animated transitions and movement throughout the app.")}</div>
@@ -118,6 +124,59 @@
         <p class="tj-why">Used as Person 1 in Compatibility and for your daily horoscope.</p>`;
     } catch (_) { return `<p class="tj-why">Couldn’t load your birth details right now.</p>`; }
   }
+  async function journalSettings(box) {
+    const host = $("#st-journal", box);
+    if (!host) return;
+    host.innerHTML = '<p class="tj-why">Loading your saved readings…</p>';
+    try {
+      const entries = await window.TarotApp.api("/api/entries");
+      const rows = [...entries].sort((a,b) => b.date.localeCompare(a.date));
+      host.innerHTML = rows.length ? rows.map(day => `
+        <div class="tj-reading-row">
+          <div><b>${esc(new Date(day.date + "T12:00:00").toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}))}</b>
+          <small>${(day.cards||[]).length} card${(day.cards||[]).length===1?"":"s"} · ${esc((day.cards||[]).map(c=>c.name).join(", "))}</small></div>
+          <button type="button" class="tj-btn tj-danger" data-delete-entry="${esc(day.date)}">Delete</button>
+        </div>`).join("") : '<p class="tj-why">No saved readings yet.</p>';
+      host.querySelectorAll("[data-delete-entry]").forEach(btn => btn.onclick = async () => {
+        const date = btn.dataset.deleteEntry;
+        if (!confirm("Delete this journal reading and its saved photos? This cannot be undone.")) return;
+        btn.disabled = true;
+        try {
+          await window.TarotApp.api("/api/entries/" + encodeURIComponent(date) + "/delete", {date});
+          document.dispatchEvent(new CustomEvent("tarot:reading-deleted"));
+          await journalSettings(box);
+        } catch (e) { btn.disabled = false; alert("Could not delete reading: " + e.message); }
+      });
+    } catch (e) { host.innerHTML = '<p class="tj-why">Could not load readings: ' + esc(e.message) + '</p>'; }
+  }
+  async function deleteAccount(box) {
+    const button = $("#st-delete-account", box);
+    if (!confirm("Permanently delete your Trusted Tarot account, journal, profile and saved app data? This cannot be undone.")) return;
+    const phrase = prompt('Type DELETE to confirm permanent account deletion.');
+    if (phrase !== "DELETE") return;
+    button.disabled = true; button.textContent = "Deleting…";
+    try {
+      const B = window.TAROT_BACKEND;
+      if (!B || !B.sb) throw new Error("Account service is unavailable.");
+      const {data:{user},error:userError} = await B.sb.auth.getUser();
+      if (userError || !user) throw new Error("Please sign in again before deleting your account.");
+      const bucket = B.sb.storage.from("uploads");
+      const folder = user.id + "/uploads";
+      const {data:files,error:listError} = await bucket.list(folder,{limit:1000});
+      if (listError) throw listError;
+      if (files && files.length) {
+        const {error:removeError} = await bucket.remove(files.filter(f=>f.name).map(f=>folder+"/"+f.name));
+        if (removeError) throw removeError;
+      }
+      const {error} = await B.sb.rpc("delete_my_account");
+      if (error) throw error;
+      await B.sb.auth.signOut();
+      location.replace("/signup?account_deleted=1");
+    } catch (e) {
+      button.disabled = false; button.textContent = "Permanently delete account";
+      alert("Account deletion could not be completed: " + e.message + (String(e.message||"").includes("delete_my_account") ? "\n\nThe latest database schema must be applied in Supabase first." : ""));
+    }
+  }
   async function open() {
     const AP = window.TAROT_APPEARANCE; if (!AP || back) return;
     previousFocus = document.activeElement; saved = clone(AP.get()); draft = clone(saved);
@@ -125,6 +184,8 @@
     back.innerHTML = `<div class="tj-modal" role="dialog" aria-modal="true" aria-labelledby="st-h" tabindex="-1"><p class="tj-step">Settings</p><h2 id="st-h">Look and feel</h2>
       ${appearanceHTML()}
       <div class="tj-sec"><h3>My chart</h3><div id="st-chart"><p class="tj-why">Loading…</p></div></div>
+      <div class="tj-sec tj-journal-settings"><h3>Journal readings</h3><p class="tj-why">Delete individual saved readings here. This also removes their saved spread photos.</p><div id="st-journal"><p class="tj-why">Loading…</p></div></div>
+      <div class="tj-sec tj-account-danger"><h3>Account</h3><p class="tj-why">Permanently delete your account and its saved data. This action cannot be undone.</p><button class="tj-btn tj-danger" id="st-delete-account" type="button">Permanently delete account</button></div>
       <div class="tj-btns"><button class="tj-btn pri" id="st-close" type="button">Done</button></div></div>`;
     document.body.appendChild(back);
     const modal = $(".tj-modal", back);
@@ -148,6 +209,8 @@
     wire(back, close); syncControls(); AP.preview(draft);
     setTimeout(() => ($("#save-theme-top", back) || modal).focus(), 0);
     $("#st-chart", back).innerHTML = await myChart();
+    await journalSettings(back);
+    $("#st-delete-account", back).onclick = () => deleteAccount(back);
   }
   function addGear() {
     const h = document.querySelector(".header"); if (!h || document.getElementById("tjGear")) return;
