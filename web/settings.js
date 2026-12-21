@@ -180,9 +180,7 @@
       location.replace("/signup?account_deleted=1");
     } catch (e) {
       button.disabled = false; button.textContent = "Permanently delete account";
-      alert("Account deletion could not be completed: " + e.message + (String(e.message||"").includes("delete_my_account") ? "
-
-The latest database schema must be applied in Supabase first." : ""));
+      alert("Account deletion could not be completed: " + e.message + (String(e.message||"").includes("delete_my_account") ? "\n\nThe latest database schema must be applied in Supabase first." : ""));
     }
   }
   async function open() {
