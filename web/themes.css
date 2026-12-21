@@ -1205,7 +1205,7 @@ html[data-design-theme="cosmic"] {
 }
 html[data-design-theme="botanical"] {
   --tt-page:#edf0e5; --tt-surface:#f8faef; --tt-surface-2:#e4ead9; --tt-text:#263329;
-  --tt-muted:#52634f; --tt-accent:#426b4a; --tt-accent-contrast:#ffffff; --tt-border:#9baa91;
+  --tt-muted:#52634f; --tt-accent:#356b4b; --tt-accent-contrast:#ffffff; --tt-accent-contrast:#ffffff; --tt-border:#9baa91;
   --tt-card-face-bg:#fbf8e9; --tt-card-face-text:#263329; --tt-modal-bg:#f8faef;
 }
 html[data-design-theme="nocturne"] {
@@ -1320,13 +1320,13 @@ html[data-design-theme][data-density="balanced"] .panel { padding:clamp(.9rem,2.
 html[data-design-theme][data-density="comfortable"] .panel { padding:clamp(1rem,3vw,1.6rem); }
 
 /* User-selected palette and accent override theme defaults without breaking contrast pairs. */
-html[data-palette="classic"] { --tt-accent:#b58a3b; }
-html[data-palette="twilight"] { --tt-accent:#8874c8; }
+html[data-palette="classic"] { --tt-accent:#8c641c; --tt-accent-contrast:#ffffff; }
+html[data-palette="twilight"] { --tt-accent:#68509f; --tt-accent-contrast:#ffffff; }
 html[data-palette="forest"] { --tt-accent:#426b4a; }
 html[data-palette="ember"] { --tt-accent:#a94d36; }
-html[data-palette="ocean"] { --tt-accent:#287f99; }
+html[data-palette="ocean"] { --tt-accent:#1e687f; --tt-accent-contrast:#ffffff; }
 html[data-palette="monochrome"] { --tt-accent:#68717d; }
-html[data-accent="gold"] { --tt-accent:#9a742b; --tt-accent-contrast:#ffffff; }
+html[data-accent="gold"] { --tt-accent:#8a641c; --tt-accent-contrast:#ffffff; --tt-accent-contrast:#ffffff; }
 html[data-accent="rose"] { --tt-accent:#98566c; --tt-accent-contrast:#ffffff; }
 html[data-accent="teal"] { --tt-accent:#247f7b; --tt-accent-contrast:#ffffff; }
 html[data-accent="violet"] { --tt-accent:#7056a6; --tt-accent-contrast:#ffffff; }
