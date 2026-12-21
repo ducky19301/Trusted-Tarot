@@ -88,3 +88,17 @@ test("light and dark mode semantic text and card pairs meet WCAG AA", () => {
     assert.ok(contrast(m.cardText,m.card)>=4.5);
   }
 });
+
+test("theme and appearance assets are cache-busted and service-worker mirrors stay synchronized", () => {
+  const index = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
+  const indexMirror = fs.readFileSync(path.join(root, "web/index.html"), "utf8");
+  const sw = fs.readFileSync(path.join(root, "public/sw.js"), "utf8");
+  const swMirror = fs.readFileSync(path.join(root, "web/sw.js"), "utf8");
+  assert.match(index,/themes\\.css\\?v=16/);
+  assert.match(index,/appearance\\.js\\?v=26/);
+  assert.match(sw,/tarot-shell-v47/);
+  assert.match(sw,/themes\\.css\\?v=16/);
+  assert.match(sw,/appearance\\.js\\?v=26/);
+  assert.equal(index,indexMirror);
+  assert.equal(sw,swMirror);
+});
