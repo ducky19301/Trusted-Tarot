@@ -7,6 +7,7 @@ const css = fs.readFileSync(path.join(root, "public/themes.css"), "utf8");
 const mirror = fs.readFileSync(path.join(root, "web/themes.css"), "utf8");
 const appearance = fs.readFileSync(path.join(root, "public/appearance.js"), "utf8");
 const appearanceMirror = fs.readFileSync(path.join(root, "web/appearance.js"), "utf8");
+// Semantic theme contract: every design theme must keep text and card surfaces legible.
 const themes = ["celestial","editorial","cosmic","botanical","nocturne","solar","ocean","rosewater"];
 
 function luminance(hex) {
