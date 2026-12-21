@@ -1,0 +1,50 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.join(__dirname, "..", "..");
+const css = fs.readFileSync(path.join(root, "public/themes.css"), "utf8");
+const mirror = fs.readFileSync(path.join(root, "web/themes.css"), "utf8");
+const themes = ["celestial","editorial","cosmic","botanical","nocturne","solar","ocean","rosewater"];
+
+function luminance(hex) {
+  const rgb = hex.replace("#","").match(/.{2}/g).map(x => parseInt(x,16)/255).map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4);
+  return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+}
+function contrast(a,b) { const x=luminance(a), y=luminance(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+
+test("all eight design themes define a complete semantic color system", () => {
+  for (const theme of themes) {
+    const block = css.match(new RegExp('html\\[data-design-theme="' + theme + '"\\] \\{([^}]+)\\}'));
+    assert.ok(block, "missing theme token block: " + theme);
+    for (const token of ["--tt-page","--tt-surface","--tt-surface-2","--tt-text","--tt-muted","--tt-accent","--tt-accent-contrast","--tt-border","--tt-card-face-bg","--tt-card-face-text","--tt-modal-bg"]) {
+      assert.match(block[1], new RegExp(token + ":\\s*#[0-9a-fA-F]{6}"), theme + " missing " + token);
+    }
+  }
+});
+
+test("each theme's primary and secondary text meet WCAG AA on its page and surface", () => {
+  for (const theme of themes) {
+    const block = css.match(new RegExp('html\\[data-design-theme="' + theme + '"\\] \\{([^}]+)\\}'))[1];
+    const value = name => block.match(new RegExp(name + ":\\s*(#[0-9a-fA-F]{6})"))[1];
+    assert.ok(contrast(value("--tt-text"),value("--tt-page")) >= 4.5, theme + " primary text on page");
+    assert.ok(contrast(value("--tt-text"),value("--tt-surface")) >= 4.5, theme + " primary text on surface");
+    assert.ok(contrast(value("--tt-muted"),value("--tt-page")) >= 4.5, theme + " muted text on page");
+    assert.ok(contrast(value("--tt-muted"),value("--tt-surface")) >= 4.5, theme + " muted text on surface");
+    assert.ok(contrast(value("--tt-card-face-text"),value("--tt-card-face-bg")) >= 4.5, theme + " card face text");
+  }
+});
+
+test("all shared app surfaces and controls consume theme tokens instead of fixed legacy colors", () => {
+  for (const selector of [".face.front",".modal-card",".tj-modal",".cx-sheet","input,textarea,select",".btn-gold",".btn-ghost",".tab.active",".seg-btn.active",".chip.active"]) {
+    assert.ok(css.includes(selector), "missing shared theme rule " + selector);
+  }
+  assert.match(css,/--text:var\(--tt-text\)/);
+  assert.match(css,/background:var\(--tt-card-face-bg\)/);
+  assert.match(css,/color:var\(--tt-card-face-text\)/);
+  assert.match(css,/data-contrast="high"/);
+  assert.match(css,/data-typeface="readable"/);
+  assert.match(css,/data-size="xl"/);
+});
+
+test("public and web theme stylesheets stay identical", () => assert.equal(css,mirror));
