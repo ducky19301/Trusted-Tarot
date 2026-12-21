@@ -7,8 +7,8 @@
   const OPTIONS = {
     designTheme: [["celestial","Celestial Luxe"],["editorial","Mystic Editorial"],["cosmic","Modern Cosmic"],["botanical","Botanical Grimoire"],["nocturne","Nocturne"],["solar","Solar Temple"],["ocean","Moonlit Ocean"],["rosewater","Rosewater Atelier"]],
     theme: [["system","Match device"],["dark","Dark"],["light","Light"]],
-    accent: [["gold","Gold"],["rose","Rose"],["teal","Teal"],["violet","Violet"],["silver","Silver"],["emerald","Emerald"],["plum","Plum"],["cobalt","Cobalt"],["coral","Coral"],["mint","Mint"]],
-    palette: [["classic","Classic"],["twilight","Twilight"],["forest","Forest"],["ember","Ember"],["ocean","Ocean"],["monochrome","Monochrome"]],
+    accent: [["theme","Use theme colors"],["gold","Gold"],["rose","Rose"],["teal","Teal"],["violet","Violet"],["silver","Silver"],["emerald","Emerald"],["plum","Plum"],["cobalt","Cobalt"],["coral","Coral"],["mint","Mint"]],
+    palette: [["theme","Theme palette"],["classic","Classic"],["twilight","Twilight"],["forest","Forest"],["ember","Ember"],["ocean","Ocean"],["monochrome","Monochrome"]],
     background: [["stars","Starfield"],["nebula","Nebula"],["parchment","Parchment"],["gradient","Soft gradient"],["plain","Minimal"]],
     cardback: [["moon","Moon"],["sun","Sun"],["star","Star"],["botanical","Botanical"],["galaxy","Galaxy"],["constellation","Constellation"],["geometry","Geometry"],["plain","Plain"]],
     size: [["s","Small"],["m","Medium"],["l","Large"],["xl","Extra large"]],
@@ -18,9 +18,19 @@
     contrast: [["standard","Standard"],["high","High contrast"],["soft","Soft contrast"]],
     lineSpacing: [["compact","Compact"],["normal","Normal"],["relaxed","Relaxed"]],
   };
-  const DEFAULTS = { designTheme:"celestial",theme:"dark",accent:"gold",palette:"classic",background:"stars",cardback:"moon",size:"m",typeface:"classic",stars:true,motion:false,density:"comfortable",corners:"soft",contrast:"standard",lineSpacing:"normal" };
+  const DEFAULTS = { appearanceVersion:2, designTheme:"celestial",theme:"dark",accent:"theme",palette:"theme",background:"stars",cardback:"moon",size:"m",typeface:"classic",stars:true,motion:false,density:"comfortable",corners:"soft",contrast:"standard",lineSpacing:"normal" };
   const valid = (k,v) => k === "stars" || k === "motion" ? typeof v === "boolean" : (OPTIONS[k] || []).some(([x]) => x === v);
-  function clean(p) { const o = { ...DEFAULTS }; for (const k of Object.keys(DEFAULTS)) if (p && valid(k,p[k])) o[k] = p[k]; return o; }
+  function clean(p) {
+    // Version 2 replaces the old implicit Gold + Classic defaults with each design theme's native palette.
+    if (p && p.appearanceVersion !== 2 && p.accent === "gold" && p.palette === "classic") p = { ...p, accent: "theme", palette: "theme" };
+    const o = { ...DEFAULTS };
+    for (const k of Object.keys(DEFAULTS)) {
+      if (k === "appearanceVersion") continue;
+      if (p && valid(k,p[k])) o[k] = p[k];
+    }
+    o.appearanceVersion = 2;
+    return o;
+  }
   function load() { try { return clean(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (_) { return { ...DEFAULTS }; } }
   const mq = root.matchMedia ? root.matchMedia("(prefers-color-scheme: light)") : null;
   function apply(p) {
