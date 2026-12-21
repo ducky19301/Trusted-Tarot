@@ -26,7 +26,7 @@
   function apply(p) {
     p = clean(p); const h = document.documentElement;
     const theme = p.theme === "system" ? (mq && mq.matches ? "light" : "dark") : p.theme;
-    Object.assign(h.dataset, { designTheme:p.designTheme,screenLayout:p.designTheme,theme,accent:p.accent,palette:p.palette,background:p.background,cardback:p.cardback,size:p.size,typeface:p.typeface,stars:p.stars?"on":"off",motion:p.motion?"reduce":"full",density:p.density,corners:p.corners,contrast:p.contrast,lineSpacing:p.lineSpacing });
+    Object.assign(h.dataset, { designTheme: p.designTheme, screenLayout: p.designTheme, theme, accent: p.accent, palette: p.palette, background: p.background, cardback: p.cardback, size: p.size, typeface: p.typeface, stars: p.stars ? "on" : "off", motion: p.motion ? "reduce" : "full", density: p.density, corners: p.corners, contrast: p.contrast, lineSpacing: p.lineSpacing });
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = theme === "light" ? "#f6f1e7" : "#07060f";
     return p;
   }
