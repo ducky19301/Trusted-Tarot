@@ -17,7 +17,9 @@ test("settings use a draft preview and explicit save or discard instead of persi
   assert.match(js, /AP\.preview\(/);
   assert.match(js, /Save theme/);
   assert.match(js, /Discard changes/);
-  assert.match(js, /draft/);\n  assert.match(js, /data-save-theme/);\n  assert.match(js, /data-discard-theme/);
+  assert.match(js, /draft/);
+  assert.match(js, /data-save-theme/);
+  assert.match(js, /data-discard-theme/);
   assert.match(js, /data-ap/);
 });
 
@@ -26,7 +28,8 @@ test("settings controls are wired through delegated handlers and remain keyboard
   assert.match(js, /addEventListener\(["']click["']/);
   assert.match(js, /addEventListener\(["']change["']/);
   assert.match(js, /aria-checked/);
-  assert.match(js, /keydown/);\n  assert.match(js, /ArrowRight/);
+  assert.match(js, /keydown/);
+  assert.match(js, /ArrowRight/);
 });
 
 test("web and public appearance assets remain in parity", () => {
