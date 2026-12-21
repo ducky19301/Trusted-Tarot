@@ -57,7 +57,13 @@
       <div class="tj-save-row"><button class="tj-btn pri" id="save-theme-top" type="button" data-save-theme disabled>Theme saved</button><span class="tj-save-note">Available here and at the bottom.</span></div>
       ${designPicker}
       <div class="tj-subsettings"><h3>Personalize your display</h3>
-      <div class="tj-setting-group"><h4>Color and atmosphere</h4>\n      \${seg("theme","Color mode")} \${seg("palette","Color palette")} \${seg("accent","Accent color")} \${seg("background","Background style")}\n      </div><div class="tj-setting-group"><h4>Cards and typography</h4>\n      \${seg("cardback","Card back")} \${seg("typeface","Typeface")} \${seg("size","Text size")}\n      </div><div class="tj-setting-group"><h4>Layout and readability</h4>\n      \${seg("density","Content spacing")} \${seg("corners","Corner style")} \${seg("contrast","Contrast")} \${seg("lineSpacing","Line spacing")}\n      </div>
+      <div class="tj-setting-group"><h4>Color and atmosphere</h4>
+      ${seg("theme","Color mode")} ${seg("palette","Color palette")} ${seg("accent","Accent color")} ${seg("background","Background style")}
+      </div><div class="tj-setting-group"><h4>Cards and typography</h4>
+      ${seg("cardback","Card back")} ${seg("typeface","Typeface")} ${seg("size","Text size")}
+      </div><div class="tj-setting-group"><h4>Layout and readability</h4>
+      ${seg("density","Content spacing")} ${seg("corners","Corner style")} ${seg("contrast","Contrast")} ${seg("lineSpacing","Line spacing")}
+      </div>
       <div class="tj-live-preview" id="st-preview" aria-live="polite"></div>
       <div class="tj-access-group"><h4>Comfort and accessibility</h4>
       ${tog("stars", "Starfield background", "Turn decorative stars on or off.")}${tog("motion", "Reduce motion", "Minimizes animated transitions and movement throughout the app.")}</div>
@@ -174,7 +180,9 @@
       location.replace("/signup?account_deleted=1");
     } catch (e) {
       button.disabled = false; button.textContent = "Permanently delete account";
-      alert("Account deletion could not be completed: " + e.message + (String(e.message||"").includes("delete_my_account") ? "\n\nThe latest database schema must be applied in Supabase first." : ""));
+      alert("Account deletion could not be completed: " + e.message + (String(e.message||"").includes("delete_my_account") ? "
+
+The latest database schema must be applied in Supabase first." : ""));
     }
   }
   async function open() {
