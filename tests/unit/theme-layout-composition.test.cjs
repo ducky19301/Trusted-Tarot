@@ -20,7 +20,12 @@ test("theme composition controller supports all eight selectable themes", () => 
   assert.match(controller, /data-design-theme/);
 });
 
-test("all eight design themes map to a supported screen composition", () => {\n  for (const theme of ["celestial", "editorial", "cosmic", "botanical", "nocturne", "solar", "ocean", "rosewater"]) assert.ok(controller.includes(theme), "missing theme " + theme);\n  for (const alias of ["botanical: \"editorial\"", "nocturne: \"celestial\"", "solar: \"cosmic\"", "ocean: \"cosmic\"", "rosewater: \"editorial\""]) assert.ok(controller.includes(alias), "missing layout alias " + alias);\n});\n\ntest("all nine feature screens receive a composition and retain their route IDs", () => {
+test("all eight design themes map to a supported screen composition", () => {
+  for (const theme of ["celestial", "editorial", "cosmic", "botanical", "nocturne", "solar", "ocean", "rosewater"]) assert.ok(controller.includes(theme), "missing theme " + theme);
+  for (const alias of ["botanical: \"editorial\"", "nocturne: \"celestial\"", "solar: \"cosmic\"", "ocean: \"cosmic\"", "rosewater: \"editorial\""]) assert.ok(controller.includes(alias), "missing layout alias " + alias);
+});
+
+test("all nine feature screens receive a composition and retain their route IDs", () => {
   for (const screen of ["today", "journal", "guests", "cards", "practice", "astro", "compat", "friends", "meditate"]) {
     assert.match(controller, new RegExp(screen + ':\\s*\\{'));
     assert.ok(html.includes('id="panel-' + screen + '"'), "missing screen panel " + screen);
