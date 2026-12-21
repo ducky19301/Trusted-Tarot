@@ -28,7 +28,7 @@ test("all eight design themes define a complete semantic color system", () => {
 
 test("each theme's primary and secondary text meet WCAG AA on its page and surface", () => {
   for (const theme of themes) {
-    const block = css.match(new RegExp('html\\[data-design-theme="' + theme + '"\\] \\{([^}]+)\\}'))[1];
+    const block = css.split('html[data-design-theme="' + theme + '"] {').slice(-1)[0].split("}")[0];
     const value = name => block.match(new RegExp(name + ":\\s*(#[0-9a-fA-F]{6})"))[1];
     assert.ok(contrast(value("--tt-text"),value("--tt-page")) >= 4.5, theme + " primary text on page");
     assert.ok(contrast(value("--tt-text"),value("--tt-surface")) >= 4.5, theme + " primary text on surface");
