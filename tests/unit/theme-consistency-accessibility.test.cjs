@@ -38,7 +38,7 @@ test("each theme's primary and secondary text meet WCAG AA on its page and surfa
 });
 
 test("all shared app surfaces and controls consume theme tokens instead of fixed legacy colors", () => {
-  for (const selector of [".face.front",".modal-card",".tj-modal",".cx-sheet","input,textarea,select",".btn-gold",".btn-ghost",".tab.active",".seg-btn.active",".chip.active"]) {
+  for (const selector of [".face.front",".face.back",".card",".tile",".modal-card",".tj-modal",".cx-sheet","input,textarea,select",".btn-gold",".btn-ghost",".tab.active",".seg-btn.active",".chip.active"]) {
     assert.ok(css.includes(selector), "missing shared theme rule " + selector);
   }
   assert.match(css,/--text:var\(--tt-text\)/);
