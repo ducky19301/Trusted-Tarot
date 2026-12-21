@@ -102,6 +102,62 @@ def main():
             check(dims["content"] <= dims["viewport"], f"{tab}: no horizontal overflow at 390px", failures)
             check(dims["panel"] == f"panel-{tab}", f"{tab}: only the requested feature panel is active", failures)
 
+        # Settings must apply every customization on tap, preview without saving, and persist only on Save.
+        gear = page.locator("#tjGear")
+        check(gear.is_visible(), "Settings gear is available after sign-in", failures)
+        gear.click()
+        page.wait_for_selector(".tj-modal", state="visible", timeout=5000)
+        for selector in [
+            '[data-ap="accent"][data-v="emerald"]',
+            '[data-ap="palette"][data-v="forest"]',
+            '[data-ap="background"][data-v="nebula"]',
+            '[data-ap="cardback"][data-v="constellation"]',
+            '[data-ap="typeface"][data-v="mono"]',
+            '[data-ap="size"][data-v="xl"]',
+            '[data-ap="density"][data-v="compact"]',
+            '[data-ap="corners"][data-v="rounded"]',
+            '[data-ap="contrast"][data-v="high"]',
+            '[data-ap="lineSpacing"][data-v="relaxed"]',
+            '[data-design-theme="botanical"]'
+        ]:
+            page.locator(selector).click()
+        preview = page.evaluate("""() => ({
+          accent: document.documentElement.dataset.accent,
+          palette: document.documentElement.dataset.palette,
+          background: document.documentElement.dataset.background,
+          cardback: document.documentElement.dataset.cardback,
+          typeface: document.documentElement.dataset.typeface,
+          size: document.documentElement.dataset.size,
+          density: document.documentElement.dataset.density,
+          corners: document.documentElement.dataset.corners,
+          contrast: document.documentElement.dataset.contrast,
+          lineSpacing: document.documentElement.dataset.lineSpacing,
+          designTheme: document.documentElement.dataset.designTheme,
+          screenLayout: document.documentElement.dataset.screenLayout
+        })""")
+        check(preview["accent"] == "emerald" and preview["typeface"] == "mono",
+              "accent color and typeface buttons immediately update the live preview", failures)
+        check(preview["designTheme"] == "botanical" and preview["screenLayout"] == "editorial",
+              "new design themes apply their palette and supported screen composition", failures)
+        check(all(preview[k] == v for k, v in {
+            "palette": "forest", "background": "nebula", "cardback": "constellation",
+            "size": "xl", "density": "compact", "corners": "rounded",
+            "contrast": "high", "lineSpacing": "relaxed"
+        }.items()), "palette, background, card back, size, spacing and readability controls all respond", failures)
+        save = page.locator("[data-save-theme]").first
+        check(not save.is_disabled(), "Save theme enables after appearance changes", failures)
+        save.click()
+        persisted = page.evaluate("() => JSON.parse(localStorage.getItem('tt-appearance') || '{}')")
+        check(persisted.get("accent") == "emerald" and persisted.get("typeface") == "mono"
+              and persisted.get("designTheme") == "botanical",
+              "Save theme persists the selected appearance preferences", failures)
+        page.locator('[data-ap="accent"][data-v="plum"]').click()
+        page.locator("[data-discard-theme]").click()
+        restored = page.evaluate("() => document.documentElement.dataset.accent")
+        check(restored == "emerald", "Discard changes restores the last saved appearance", failures)
+        page.locator("#st-close").click()
+        page.wait_for_selector(".tj-modal", state="detached", timeout=5000)
+
         # Past-reading tie-in choices must identify each reading, not just expose an unlabeled toggle.
         page.locator('[data-tab="journal"]').click()
         page.wait_for_function("() => document.querySelectorAll('#jDates .date-chip').length >= 3", timeout=5000)
