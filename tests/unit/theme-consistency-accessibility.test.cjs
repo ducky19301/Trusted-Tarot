@@ -54,7 +54,9 @@ test("all shared app surfaces and controls consume theme tokens instead of fixed
 test("public and web theme stylesheets stay identical", () => assert.equal(css,mirror));
 
 test("new installs inherit each design theme's own colors unless the user chooses an override", () => {
-  assert.match(appearance,/accent:"theme",palette:"theme"/);\n  assert.match(appearance,/appearanceVersion !== 2/);\n  assert.match(appearance,/o\\.appearanceVersion = 2/);
+  assert.match(appearance,/accent:"theme",palette:"theme"/);
+  assert.match(appearance,/appearanceVersion !== 2/);
+  assert.match(appearance,/o\.appearanceVersion = 2/);
   assert.match(appearance,/\["theme","Use theme colors"\]/);
   assert.match(appearance,/\["theme","Theme palette"\]/);
   assert.equal(appearance,appearanceMirror);
