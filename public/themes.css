@@ -1410,3 +1410,11 @@ html[data-design-theme][data-theme] .chip.active,
 html[data-design-theme][data-theme] .person.active {
   color:var(--tt-accent-contrast)!important; background:var(--tt-accent)!important; border-color:var(--tt-accent)!important;
 }
+
+html[data-design-theme][data-theme] .header {
+  color:var(--tt-text); background:var(--tt-surface); border-color:var(--tt-border);
+}
+html[data-design-theme][data-theme] .header h1 {
+  color:var(--tt-text)!important; background:none!important; text-shadow:none!important;
+}
+html[data-design-theme][data-theme] .tagline { color:var(--tt-muted)!important; }
