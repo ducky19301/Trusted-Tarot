@@ -68,13 +68,13 @@ test("every user-selectable accent keeps white button text at WCAG AA contrast",
 });
 
 test("light and dark color modes switch shared surfaces and header text as a unit", () => {
-  assert.match(css,/html\\[data-design-theme\\]\\[data-theme="light"\\] \\{/);
-  assert.match(css,/html\\[data-design-theme\\]\\[data-theme="dark"\\] \\{/);
+  assert.match(css,/html\[data-design-theme\]\[data-theme="light"\] \{/);
+  assert.match(css,/html\[data-design-theme\]\[data-theme="dark"\] \{/);
   assert.match(css,/--tt-page:#f5f1e8/);
   assert.match(css,/--tt-page:#0d0c14/);
-  assert.match(css,/html\\[data-design-theme\\]\\[data-theme\\] \\.header h1/);
-  assert.match(css,/html\\[data-design-theme\\]\\[data-theme\\] \\.face\\.front/);
-  assert.match(css,/background:var\\(--tt-surface\\)!important/);
+  assert.match(css,/html\[data-design-theme\]\[data-theme\] \.header h1/);
+  assert.match(css,/html\[data-design-theme\]\[data-theme\] \.face\.front/);
+  assert.match(css,/background:var\(--tt-surface\)!important/);
 });
 
 test("light and dark mode semantic text and card pairs meet WCAG AA", () => {
@@ -96,11 +96,11 @@ test("theme and appearance assets are cache-busted and service-worker mirrors st
   const indexMirror = fs.readFileSync(path.join(root, "web/index.html"), "utf8");
   const sw = fs.readFileSync(path.join(root, "public/sw.js"), "utf8");
   const swMirror = fs.readFileSync(path.join(root, "web/sw.js"), "utf8");
-  assert.match(index,/themes\\.css\\?v=16/);
-  assert.match(index,/appearance\\.js\\?v=26/);
+  assert.match(index,/themes\.css\?v=16/);
+  assert.match(index,/appearance\.js\?v=26/);
   assert.match(sw,/tarot-shell-v47/);
-  assert.match(sw,/themes\\.css\\?v=16/);
-  assert.match(sw,/appearance\\.js\\?v=26/);
+  assert.match(sw,/themes\.css\?v=16/);
+  assert.match(sw,/appearance\.js\?v=26/);
   assert.equal(index,indexMirror);
   assert.equal(sw,swMirror);
 });
