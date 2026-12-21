@@ -96,31 +96,50 @@
   }
   function wire(box, close) {
     const AP = window.TAROT_APPEARANCE; if (!AP) return;
-    box.addEventListener("click", (e) => {
-      const design = e.target.closest("[data-design-theme]");
-      const option = e.target.closest("[data-ap]");
-      const save = e.target.closest("[data-save-theme]");
-      const discard = e.target.closest("[data-discard-theme]");
-      if (design) { draft.designTheme = design.dataset.designTheme; previewDraft(); }
-      else if (option) { draft[option.dataset.ap] = option.dataset.v; previewDraft(); }
-      else if (save) saveDraft();
-      else if (discard) discardDraft();
-      else if (e.target.closest("#st-lookreset")) { draft = clone(AP.DEFAULTS); previewDraft(); announce("Default appearance previewed. Save theme to keep it."); }
+    // Bind each control directly. These buttons are created once per Settings open,
+    // so direct listeners are predictable on both desktop and mobile Safari.
+    box.querySelectorAll("[data-design-theme]").forEach((button) => {
+      button.addEventListener("click", () => {
+        draft.designTheme = button.dataset.designTheme;
+        previewDraft();
+      });
     });
-    box.addEventListener("change", (e) => {
-      const el = e.target.closest("[data-apc]"); if (!el) return;
-      draft[el.dataset.apc] = el.checked; previewDraft();
+    box.querySelectorAll("[data-ap]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.ap, value = button.dataset.v;
+        if (!AP.OPTIONS[key] || !AP.OPTIONS[key].some(([allowed]) => allowed === value)) return;
+        draft[key] = value;
+        previewDraft();
+      });
     });
+    box.querySelectorAll("[data-apc]").forEach((input) => {
+      input.addEventListener("change", () => {
+        draft[input.dataset.apc] = input.checked;
+        previewDraft();
+      });
+    });
+    box.querySelectorAll("[data-save-theme]").forEach((button) => button.addEventListener("click", saveDraft));
+    box.querySelectorAll("[data-discard-theme]").forEach((button) => button.addEventListener("click", discardDraft));
+    const reset = $("#st-lookreset", box);
+    if (reset) {
+      reset.setAttribute("aria-label", "Preview default appearance; save to apply");
+      reset.addEventListener("click", () => {
+        draft = clone(AP.DEFAULTS);
+        previewDraft();
+        announce("Default appearance previewed. Save theme to keep it.");
+      });
+    }
     box.addEventListener("keydown", (e) => {
-      const radio = e.target.closest('[role="radio"]'); if (!radio || !["ArrowRight","ArrowDown","ArrowLeft","ArrowUp","Home","End"].includes(e.key)) return;
+      const target = e.target instanceof Element ? e.target : e.target && e.target.parentElement;
+      const radio = target && target.closest('[role="radio"]');
+      if (!radio || !["ArrowRight","ArrowDown","ArrowLeft","ArrowUp","Home","End"].includes(e.key)) return;
       const group = radio.closest('[role="radiogroup"]'); const radios = [...group.querySelectorAll('[role="radio"]')];
       let i = radios.indexOf(radio);
       if (e.key === "Home") i = 0; else if (e.key === "End") i = radios.length - 1;
       else i = (i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1) + radios.length) % radios.length;
       e.preventDefault(); radios[i].focus(); radios[i].click();
     });
-    box.querySelectorAll("[data-close-request]").forEach((b) => b.onclick = close);
-    const reset = $("#st-lookreset", box); if (reset) reset.setAttribute("aria-label", "Preview default appearance; save to apply");
+    box.querySelectorAll("[data-close-request]").forEach((button) => button.onclick = close);
   }
   async function myChart() {
     try { const r = await fetch("/api/profile/birth", { cache: "no-store" }); const j = r.ok ? await r.json() : null; const b = j && j.birth;
