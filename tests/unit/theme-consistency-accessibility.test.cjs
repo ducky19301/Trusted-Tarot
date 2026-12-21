@@ -7,6 +7,10 @@ const css = fs.readFileSync(path.join(root, "public/themes.css"), "utf8");
 const mirror = fs.readFileSync(path.join(root, "web/themes.css"), "utf8");
 const appearance = fs.readFileSync(path.join(root, "public/appearance.js"), "utf8");
 const appearanceMirror = fs.readFileSync(path.join(root, "web/appearance.js"), "utf8");
+const index = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
+const indexMirror = fs.readFileSync(path.join(root, "web/index.html"), "utf8");
+const sw = fs.readFileSync(path.join(root, "public/sw.js"), "utf8");
+const swMirror = fs.readFileSync(path.join(root, "web/sw.js"), "utf8");
 // Semantic theme contract: every design theme must keep text and card surfaces legible.
 const themes = ["celestial","editorial","cosmic","botanical","nocturne","solar","ocean","rosewater"];
 
@@ -87,4 +91,14 @@ test("light and dark mode semantic text and card pairs meet WCAG AA", () => {
     assert.ok(contrast(m.muted,m.surface)>=4.5);
     assert.ok(contrast(m.cardText,m.card)>=4.5);
   }
+});
+
+test("theme and appearance assets are cache-busted and service-worker mirrors stay synchronized", () => {
+  assert.match(index,/themes\\.css\\?v=16/);
+  assert.match(index,/appearance\\.js\\?v=26/);
+  assert.match(sw,/tarot-shell-v47/);
+  assert.match(sw,/themes\\.css\\?v=16/);
+  assert.match(sw,/appearance\\.js\\?v=26/);
+  assert.equal(index,indexMirror);
+  assert.equal(sw,swMirror);
 });
