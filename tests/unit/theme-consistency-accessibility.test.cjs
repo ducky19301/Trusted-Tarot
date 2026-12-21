@@ -17,7 +17,8 @@ function contrast(a,b) { const x=luminance(a), y=luminance(b); return (Math.max(
 
 test("all eight design themes define a complete semantic color system", () => {
   for (const theme of themes) {
-    const block = css.match(new RegExp('html\\[data-design-theme="' + theme + '"\\] \\{([^}]+)\\}'));
+    const blocks = [...css.matchAll(new RegExp('html\\[data-design-theme="' + theme + '"\\] \\{([^}]+)\\}', "g"))];
+    const block = blocks.at(-1);
     assert.ok(block, "missing theme token block: " + theme);
     for (const token of ["--tt-page","--tt-surface","--tt-surface-2","--tt-text","--tt-muted","--tt-accent","--tt-accent-contrast","--tt-border","--tt-card-face-bg","--tt-card-face-text","--tt-modal-bg"]) {
       assert.match(block[1], new RegExp(token + ":\\s*#[0-9a-fA-F]{6}"), theme + " missing " + token);
