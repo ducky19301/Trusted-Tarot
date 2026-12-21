@@ -1348,3 +1348,14 @@ html[data-cardback="galaxy"] .face.back::after { content:"✧"; }
 html[data-cardback="constellation"] .face.back::after { content:"✳"; }
 html[data-cardback="geometry"] .face.back::after { content:"◇"; }
 html[data-cardback="plain"] .face.back::after { content:""; }
+
+html[data-design-theme] .card,
+html[data-design-theme] .tile {
+  color:var(--tt-text); border-color:var(--tt-border);
+}
+html[data-design-theme] .card { background:var(--tt-surface); }
+html[data-design-theme] .tile span { color:var(--tt-muted); }
+html[data-design-theme] .face.back {
+  color:var(--tt-accent); border-color:var(--tt-border);
+  background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--tt-accent) 24%,transparent) 0 14%,transparent 15%),repeating-linear-gradient(45deg,color-mix(in srgb,var(--tt-accent) 8%,transparent) 0 2px,transparent 2px 14px),linear-gradient(160deg,var(--tt-surface-2),var(--tt-page));
+}
