@@ -111,25 +111,80 @@
   const SP = { count: 1, reversals: true, own: false, phase: "deck", deck: [], selected: [], drawn: [], pullId: null, context: "pick", status: "", pickers: [] };
 
   function renderPracticeHome() {
+    const reviews = Object.values(P.reviews || {});
+    const knownCount = Object.entries(P.reviews || {}).filter(([, r]) => (r.box || 1) >= 4).length;
+    const studiedCount = Object.keys(P.reviews || {}).length;
+    const dueCount = reviews.filter((r) => (r.due || today()) <= today()).length;
+    const freshCount = Math.max(0, cards().length - studiedCount);
+    const recent = [...(P.pulls || [])].reverse().slice(0, 3);
+    const nextMode = dueCount ? "flash" : "daily";
+    const recentHTML = recent.length ? recent.map((pull) => {
+      const names = (pull.cards || []).slice(0, 3).map((card) => esc(card.name || (byId(card.id) || {}).name || "Card")).join(" · ");
+      return `<li><span><b>${esc(T().short(pull.date))}</b><small>${pull.mode === "real" ? "Own deck" : "App deck"} · ${names}</small></span><span class="practice-recent-count">${(pull.cards || []).length} card${(pull.cards || []).length === 1 ? "" : "s"}</span></li>`;
+    }).join("") : `<li class="practice-empty">Your completed practice sessions will appear here.</li>`;
     root().innerHTML = `
-      <section class="sp" id="spSection" aria-labelledby="spTitle">
-        <header class="sp-head"><h2 id="spTitle">Shuffle &amp; pick</h2><p class="muted">Shuffle, fan the deck, and choose a card by feel. Then write your first impression before the meaning turns over.</p></header>
-        <div class="sp-controls">
-          <div class="seg seg-sm" role="group" aria-label="How many cards"><button class="seg-btn ${SP.count === 1 ? "active" : ""}" data-spc="1">1 card</button><button class="seg-btn ${SP.count === 3 ? "active" : ""}" data-spc="3">3 cards · past, present, future</button></div>
-          <label class="switch ${SP.own ? "on" : ""}"><input type="checkbox" id="spOwn" ${SP.own ? "checked" : ""} /> <span>I’m using my own deck</span></label>
-          <label class="switch ${SP.reversals ? "on" : ""}" ${SP.own ? "hidden" : ""}><input type="checkbox" id="spRev" ${SP.reversals ? "checked" : ""} /> <span>Include reversals</span></label>
-        </div>
-        <div id="spStage"></div>
-      </section>
-      <nav class="p-modes" aria-label="Practice modes">
-        ${[["daily", "☀", "Daily lesson", "5 flashcards, 3 questions, 1 pull"], ["flash", "❏", "Flashcards", "Spaced repetition"], ["quiz", "?", "Quiz", "10 questions"], ["real", "❖", "Real deck practice", "Your own cards"], ["progress", "▤", "Progress", "What you know"]]
-          .map(([k, ic, t, s]) => `<button class="p-mode ${V.mode === k ? "active" : ""}" data-mode="${k}"><span class="pm-ic" aria-hidden="true">${ic}</span><b>${t}</b><small>${s}</small></button>`).join("")}
-      </nav>
-      <div id="modeArea"></div>`;
-    $$("[data-spc]").forEach((b) => b.addEventListener("click", () => { SP.count = Number(b.dataset.spc); resetSP(); renderPracticeHome(); }));
-    $("#spOwn").addEventListener("change", (e) => { SP.own = e.target.checked; resetSP(); renderPracticeHome(); });
+      <section class="practice-dashboard" aria-labelledby="practiceStudioTitle">
+        <header class="practice-studio-head">
+          <div><p class="eyebrow">YOUR LEARNING SPACE</p><h2 id="practiceStudioTitle">Tarot Study Studio</h2>
+          <p class="muted">Build your knowledge one card, symbol and pattern at a time.</p></div>
+          <span class="practice-studio-mark" aria-hidden="true">✦</span>
+        </header>
+        <section class="practice-overview" aria-label="Learning progress">
+          <div class="practice-overview-head"><div><span class="label">YOUR PROGRESS</span><b>Small steps add up.</b></div><span class="practice-streak">☼ ${streak()} day streak</span></div>
+          <div class="practice-metrics">
+            <div><b>${knownCount}</b><span>Cards mastered</span><small>of ${cards().length}</small></div>
+            <div><b>${dueCount}</b><span>Reviews due</span><small>ready to revisit</small></div>
+            <div><b>${studiedCount}</b><span>Cards studied</span><small>${freshCount} still new</small></div>
+          </div>
+        </section>
+        <section class="practice-continue" aria-labelledby="practiceContinueTitle">
+          <div class="practice-continue-copy"><span class="label">Continue learning</span>
+            <h3 id="practiceContinueTitle">${dueCount ? "Keep your memory fresh" : "Start a learning session"}</h3>
+            <p>${dueCount ? `${dueCount} card${dueCount === 1 ? "" : "s"} ready for spaced review. A short session helps the meanings stick.` : "Begin with a guided lesson, then build confidence with flashcards and quizzes."}</p>
+            <button type="button" class="btn btn-gold" id="practiceContinue">${dueCount ? "Continue reviewing" : "Start daily lesson"} <span aria-hidden="true">›</span></button>
+          </div>
+          <div class="practice-continue-art" aria-hidden="true"><span>✧</span><i>☾</i><b>✦</b></div>
+        </section>
+        <section class="practice-path" aria-labelledby="practicePathTitle">
+          <div class="practice-section-heading"><div><span class="label">STRUCTURED LEARNING</span><h3 id="practicePathTitle">Choose a study session</h3></div><span class="muted">Learn at your pace</span></div>
+          <div class="practice-mode-grid">
+            ${[["daily", "☀", "Daily lesson", "A guided 10-minute routine"], ["flash", "❏", "Flashcards", "Spaced repetition for retention"], ["quiz", "?", "Quiz", "Test meanings, imagery and suits"], ["progress", "▤", "Progress", "Track what you’ve learned"]]
+              .map(([k, ic, t, s]) => `<button class="practice-mode-card ${V.mode === k ? "active" : ""}" data-mode="${k}"><span class="practice-mode-icon" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${s}</small></span><span class="practice-mode-arrow" aria-hidden="true">›</span></button>`).join("")}
+          </div>
+        </section>
+        <section class="practice-recent" aria-labelledby="practiceRecentTitle">
+          <div class="practice-section-heading"><div><span class="label">YOUR HISTORY</span><h3 id="practiceRecentTitle">Recent practice</h3></div><button type="button" class="link-btn" data-mode="progress">View progress ›</button></div>
+          <ul>${recentHTML}</ul>
+        </section>
+        <details class="practice-tools" id="practiceHandsOn">
+          <summary><span class="practice-tools-icon" aria-hidden="true">✧</span><span><b>Hands-on practice</b><small>Use a physical deck or explore a simulated draw</small></span><span class="practice-tools-chevron" aria-hidden="true">⌄</span></summary>
+          <section class="sp" id="spSection" aria-labelledby="spTitle">
+            <header class="sp-head"><h3 id="spTitle">Shuffle &amp; pick</h3><p class="muted">Choose cards by feel, record your first impression, then reveal the meaning.</p></header>
+            <div class="sp-controls">
+              <div class="seg seg-sm" role="group" aria-label="How many cards"><button class="seg-btn ${SP.count === 1 ? "active" : ""}" data-spc="1">1 card</button><button class="seg-btn ${SP.count === 3 ? "active" : ""}" data-spc="3">3 cards · past, present, future</button></div>
+              <label class="switch ${SP.own ? "on" : ""}"><input type="checkbox" id="spOwn" ${SP.own ? "checked" : ""} /> <span>I’m using my own deck</span></label>
+              <label class="switch ${SP.reversals ? "on" : ""}" ${SP.own ? "hidden" : ""}><input type="checkbox" id="spRev" ${SP.reversals ? "checked" : ""} /> <span>Include reversals</span></label>
+            </div>
+            <div id="spStage"></div>
+          </section>
+        </details>
+        <nav class="p-modes" aria-label="Practice modes" hidden>
+          ${[["daily", "☀", "Daily lesson", "5 flashcards, 3 questions, 1 pull"], ["flash", "❏", "Flashcards", "Spaced repetition"], ["quiz", "?", "Quiz", "10 questions"], ["real", "❖", "Real deck practice", "Your own cards"], ["progress", "▤", "Progress", "What you know"]]
+            .map(([k, ic, t, s]) => `<button class="p-mode ${V.mode === k ? "active" : ""}" data-mode="${k}"><span class="pm-ic" aria-hidden="true">${ic}</span><b>${t}</b><small>${s}</small></button>`).join("")}
+        </nav>
+        <div id="modeArea"></div>
+      </section>`;
+    $$("#practiceContinue, [data-mode]").forEach((b) => b.addEventListener("click", () => {
+      const mode = b.id === "practiceContinue" ? nextMode : b.dataset.mode;
+      if (mode === "real") { SP.own = true; SP.context = "real"; resetSP(); V.mode = null; renderPracticeHome(); $("#practiceHandsOn").open = true; $("#spSection").scrollIntoView({ behavior: reduced() ? "auto" : "smooth" }); return; }
+      V.mode = mode;
+      $$("#practiceRoot [data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === V.mode));
+      renderMode();
+      if (V.mode) $("#modeArea").scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+    }));
+    $$("[data-spc]").forEach((b) => b.addEventListener("click", () => { SP.count = Number(b.dataset.spc); resetSP(); renderPracticeHome(); $("#practiceHandsOn").open = true; }));
+    $("#spOwn").addEventListener("change", (e) => { SP.own = e.target.checked; resetSP(); renderPracticeHome(); $("#practiceHandsOn").open = true; });
     $("#spRev").addEventListener("change", (e) => { SP.reversals = e.target.checked; e.target.closest(".switch").classList.toggle("on", SP.reversals); });
-    $$("[data-mode]").forEach((b) => b.addEventListener("click", () => openMode(b.dataset.mode)));
     renderSP();
     if (V.mode) renderMode();
   }
