@@ -38,9 +38,14 @@
       `<button type="button" role="radio" aria-checked="${draft[k] === v}" tabindex="${draft[k] === v ? 0 : -1}" class="tj-opt${draft[k] === v ? " on" : ""}" data-ap="${k}" data-v="${v}">${k === "accent" ? `<i class="tj-sw sw-${v}" aria-hidden="true"></i>` : ""}${t}</button>`).join("")}</div></div>`;
     const tog = (k, label, help) => `<label class="tj-check"><input type="checkbox" data-apc="${k}" ${draft[k] ? "checked" : ""} aria-describedby="st-help-${k}"> <span>${label}<small id="st-help-${k}">${help}</small></span></label>`;
     const designThemes = [
-      ["celestial", "Celestial Luxe", "Midnight velvet · gilded tarot · lunar ornament", "✦", "celestial"],
-      ["editorial", "Mystic Editorial", "Warm parchment · ink · antique botanical motifs", "☾", "editorial"],
-      ["cosmic", "Modern Cosmic", "Jewel tones · vivid planets · zodiac geometry", "☼", "cosmic"]
+      ["celestial","Celestial Luxe","Midnight velvet, antique gold and lunar engraving","✦","celestial"],
+      ["editorial","Mystic Editorial","Warm parchment, ink and archival details","☾","editorial"],
+      ["cosmic","Modern Cosmic","Jewel tones, vivid planets and zodiac geometry","☼","cosmic"],
+      ["botanical","Botanical Grimoire","Deep evergreen, moss and illustrated botanicals","❧","botanical"],
+      ["nocturne","Nocturne","Ink-black surfaces, silver light and quiet contrast","✧","nocturne"],
+      ["solar","Solar Temple","Warm terracotta, sunlit amber and sacred geometry","☀","solar"],
+      ["ocean","Moonlit Ocean","Deep blue, sea glass and luminous tides","≈","ocean"],
+      ["rosewater","Rosewater Atelier","Dusty rose, soft mauve and delicate metallics","❀","rosewater"]
     ];
     const designPicker = `<div class="tj-design-picker" role="radiogroup" aria-label="Design style">${designThemes.map(([v, name, desc, glyph, cls]) =>
       `<button type="button" role="radio" aria-checked="${draft.designTheme === v}" tabindex="${draft.designTheme === v ? 0 : -1}" class="tj-design-card ${cls}${draft.designTheme === v ? " on" : ""}" data-design-theme="${v}">
@@ -52,7 +57,7 @@
       <div class="tj-save-row"><button class="tj-btn pri" id="save-theme-top" type="button" data-save-theme disabled>Theme saved</button><span class="tj-save-note">Available here and at the bottom.</span></div>
       ${designPicker}
       <div class="tj-subsettings"><h3>Personalize your display</h3>
-      ${seg("theme", "Color mode")} ${seg("accent", "Accent color")}${seg("cardback", "Card back")}${seg("size", "Text size")}${seg("typeface", "Typeface")}${seg("density", "Spacing")}
+      <div class="tj-setting-group"><h4>Color and atmosphere</h4>\n      \${seg("theme","Color mode")} \${seg("palette","Color palette")} \${seg("accent","Accent color")} \${seg("background","Background style")}\n      </div><div class="tj-setting-group"><h4>Cards and typography</h4>\n      \${seg("cardback","Card back")} \${seg("typeface","Typeface")} \${seg("size","Text size")}\n      </div><div class="tj-setting-group"><h4>Layout and readability</h4>\n      \${seg("density","Content spacing")} \${seg("corners","Corner style")} \${seg("contrast","Contrast")} \${seg("lineSpacing","Line spacing")}\n      </div>
       <div class="tj-live-preview" id="st-preview" aria-live="polite"></div>
       <div class="tj-access-group"><h4>Comfort and accessibility</h4>
       ${tog("stars", "Starfield background", "Turn decorative stars on or off.")}${tog("motion", "Reduce motion", "Minimizes animated transitions and movement throughout the app.")}</div>
