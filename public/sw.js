@@ -8,7 +8,7 @@ const SHELL = [
   "/practice-data.js?v=23", "/practice.js?v=23", "/fools-journey.js?v=1",
   "/learn-data.js?v=33", "/learn-ui.js?v=36", "/astro-curriculum.js?v=32", "/astro-learning-ui.js?v=32",
   "/cohesive.js?v=23", "/habits.js?v=23", "/horoscope-story.js?v=23", "/astro-ui.js?v=32",
-  "/theme-layouts.js?v=5", "/journal-ui.js?v=2", "/journal-export.js?v=1", "/meditation-controls.js?v=2",
+  "/theme-layouts.js?v=6", "/journal-ui.js?v=2", "/journal-export.js?v=1", "/meditation-controls.js?v=2",
   "/config.js", "/appearance.js?v=25", "/settings.js?v=27", "/vendor/supabase.js?v=23",
   "/vendor/astronomy.browser.min.js?v=23", "/places.js?v=23", "/astro.js?v=23", "/backend.js?v=24",
   "/compat.js?v=23", "/compat-kb.js?v=23", "/compat-story.js?v=23", "/compat-ui.js?v=23",
