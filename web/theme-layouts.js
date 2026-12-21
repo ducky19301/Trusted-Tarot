@@ -3,7 +3,8 @@
 (() => {
   "use strict";
   const root = document.documentElement;
-  const themes = ["celestial", "editorial", "cosmic"];
+  const themes = ["celestial", "editorial", "cosmic", "botanical", "nocturne", "solar", "ocean", "rosewater"];
+  const layoutThemes = { botanical: "editorial", nocturne: "celestial", solar: "cosmic", ocean: "cosmic", rosewater: "editorial" };
   const maps = {
     today: {
       ".recap-line": "daily-context",
@@ -134,7 +135,8 @@
     }
   }
   function apply() {
-    const theme = themes.includes(root.dataset.designTheme) ? root.dataset.designTheme : "celestial";
+    const selected = themes.includes(root.dataset.designTheme) ? root.dataset.designTheme : "celestial";
+    const theme = layoutThemes[selected] || selected;
     root.dataset.screenLayout = theme;
     Object.keys(maps).forEach(markPanel);
   }

@@ -8,8 +8,8 @@ const settings = fs.readFileSync(path.join(root, "public/settings.js"), "utf8");
 const index = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
 const themes = fs.readFileSync(path.join(root, "public/themes.css"), "utf8");
 
-test("three complete design themes are valid, persisted appearance preferences", () => {
-  for (const theme of ["celestial", "editorial", "cosmic"]) {
+test("eight complete design themes are valid, persisted appearance preferences", () => {
+  for (const theme of ["celestial", "editorial", "cosmic", "botanical", "nocturne", "solar", "ocean", "rosewater"]) {
     assert.match(appearance, new RegExp(theme));
     assert.match(themes, new RegExp('data-design-theme="' + theme + '"'));
   }
@@ -18,7 +18,7 @@ test("three complete design themes are valid, persisted appearance preferences",
   assert.match(appearance, /localStorage\.setItem\(KEY, JSON\.stringify\(cur\)\)/);
 });
 
-test("Settings exposes three visual theme previews and allows switching", () => {
+test("Settings exposes eight visual theme previews and allows switching", () => {
   for (const theme of ["celestial", "editorial", "cosmic"]) {
     assert.match(settings, new RegExp('\\["' + theme + '"'));
     assert.match(settings, /data-design-theme="\$\{v\}"/);

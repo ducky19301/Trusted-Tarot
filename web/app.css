@@ -983,6 +983,11 @@ html[data-theme="light"] input, html[data-theme="light"] textarea, html[data-the
 /* text size + typeface */
 html[data-size="s"] { --fs: 14.5px; } html[data-size="l"] { --fs: 17.5px; } html[data-size="xl"] { --fs: 19.5px; }
 html[data-typeface="modern"] { --serif: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif; }
+html[data-typeface="elegant"] { --serif: "Playfair Display", Georgia, serif; }
+html[data-typeface="mono"] { --serif: "IBM Plex Mono", monospace; --sans: "IBM Plex Mono", monospace; }
+html[data-typeface="readable"] { --serif: Georgia, serif; --sans: Arial, Helvetica, sans-serif; --fs: 18px; }
+html[data-density="balanced"] { --space: .88; }
+html[data-density="compact"] { --space: .72; }
 html[data-typeface="readable"] { --serif: Verdana, "Atkinson Hyperlegible", system-ui, sans-serif; --sans: Verdana, "Atkinson Hyperlegible", system-ui, sans-serif; letter-spacing: .01em; }
 html[data-typeface="readable"] body { line-height: 1.7; }
 
@@ -1410,6 +1415,26 @@ html[data-theme="light"] .tj-btn.pri{color:#fff;background:linear-gradient(180de
   .meditation-timer { justify-self: start; }
   .meditate-bar { align-items: flex-start; flex-direction: column; }
   .med-frame iframe { height: clamp(420px, 65svh, 600px); }
+}
+
+
+/* Journal: keep the app chrome fixed, but let the complete journal page scroll on phones. */
+@media (max-width: 640px) {
+  #panel-journal.fit-panel:not([hidden]) {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    max-height: none;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+  #panel-journal .book { max-height: none; overflow: visible; }
+  #panel-journal .page { min-height: 0; }
 }
 
 

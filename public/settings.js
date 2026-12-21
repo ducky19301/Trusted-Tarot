@@ -38,9 +38,14 @@
       `<button type="button" role="radio" aria-checked="${draft[k] === v}" tabindex="${draft[k] === v ? 0 : -1}" class="tj-opt${draft[k] === v ? " on" : ""}" data-ap="${k}" data-v="${v}">${k === "accent" ? `<i class="tj-sw sw-${v}" aria-hidden="true"></i>` : ""}${t}</button>`).join("")}</div></div>`;
     const tog = (k, label, help) => `<label class="tj-check"><input type="checkbox" data-apc="${k}" ${draft[k] ? "checked" : ""} aria-describedby="st-help-${k}"> <span>${label}<small id="st-help-${k}">${help}</small></span></label>`;
     const designThemes = [
-      ["celestial", "Celestial Luxe", "Midnight velvet · gilded tarot · lunar ornament", "✦", "celestial"],
-      ["editorial", "Mystic Editorial", "Warm parchment · ink · antique botanical motifs", "☾", "editorial"],
-      ["cosmic", "Modern Cosmic", "Jewel tones · vivid planets · zodiac geometry", "☼", "cosmic"]
+      ["celestial","Celestial Luxe","Midnight velvet, antique gold and lunar engraving","✦","celestial"],
+      ["editorial","Mystic Editorial","Warm parchment, ink and archival details","☾","editorial"],
+      ["cosmic","Modern Cosmic","Jewel tones, vivid planets and zodiac geometry","☼","cosmic"],
+      ["botanical","Botanical Grimoire","Deep evergreen, moss and illustrated botanicals","❧","botanical"],
+      ["nocturne","Nocturne","Ink-black surfaces, silver light and quiet contrast","✧","nocturne"],
+      ["solar","Solar Temple","Warm terracotta, sunlit amber and sacred geometry","☀","solar"],
+      ["ocean","Moonlit Ocean","Deep blue, sea glass and luminous tides","≈","ocean"],
+      ["rosewater","Rosewater Atelier","Dusty rose, soft mauve and delicate metallics","❀","rosewater"]
     ];
     const designPicker = `<div class="tj-design-picker" role="radiogroup" aria-label="Design style">${designThemes.map(([v, name, desc, glyph, cls]) =>
       `<button type="button" role="radio" aria-checked="${draft.designTheme === v}" tabindex="${draft.designTheme === v ? 0 : -1}" class="tj-design-card ${cls}${draft.designTheme === v ? " on" : ""}" data-design-theme="${v}">
@@ -52,7 +57,13 @@
       <div class="tj-save-row"><button class="tj-btn pri" id="save-theme-top" type="button" data-save-theme disabled>Theme saved</button><span class="tj-save-note">Available here and at the bottom.</span></div>
       ${designPicker}
       <div class="tj-subsettings"><h3>Personalize your display</h3>
-      ${seg("theme", "Color mode")} ${seg("accent", "Accent color")}${seg("cardback", "Card back")}${seg("size", "Text size")}${seg("typeface", "Typeface")}${seg("density", "Spacing")}
+      <div class="tj-setting-group"><h4>Color and atmosphere</h4>
+      ${seg("theme","Color mode")} ${seg("palette","Color palette")} ${seg("accent","Accent color")} ${seg("background","Background style")}
+      </div><div class="tj-setting-group"><h4>Cards and typography</h4>
+      ${seg("cardback","Card back")} ${seg("typeface","Typeface")} ${seg("size","Text size")}
+      </div><div class="tj-setting-group"><h4>Layout and readability</h4>
+      ${seg("density","Content spacing")} ${seg("corners","Corner style")} ${seg("contrast","Contrast")} ${seg("lineSpacing","Line spacing")}
+      </div>
       <div class="tj-live-preview" id="st-preview" aria-live="polite"></div>
       <div class="tj-access-group"><h4>Comfort and accessibility</h4>
       ${tog("stars", "Starfield background", "Turn decorative stars on or off.")}${tog("motion", "Reduce motion", "Minimizes animated transitions and movement throughout the app.")}</div>
@@ -85,31 +96,50 @@
   }
   function wire(box, close) {
     const AP = window.TAROT_APPEARANCE; if (!AP) return;
-    box.addEventListener("click", (e) => {
-      const design = e.target.closest("[data-design-theme]");
-      const option = e.target.closest("[data-ap]");
-      const save = e.target.closest("[data-save-theme]");
-      const discard = e.target.closest("[data-discard-theme]");
-      if (design) { draft.designTheme = design.dataset.designTheme; previewDraft(); }
-      else if (option) { draft[option.dataset.ap] = option.dataset.v; previewDraft(); }
-      else if (save) saveDraft();
-      else if (discard) discardDraft();
-      else if (e.target.closest("#st-lookreset")) { draft = clone(AP.DEFAULTS); previewDraft(); announce("Default appearance previewed. Save theme to keep it."); }
+    // Bind each control directly. These buttons are created once per Settings open,
+    // so direct listeners are predictable on both desktop and mobile Safari.
+    box.querySelectorAll("[data-design-theme]").forEach((button) => {
+      button.addEventListener("click", () => {
+        draft.designTheme = button.dataset.designTheme;
+        previewDraft();
+      });
     });
-    box.addEventListener("change", (e) => {
-      const el = e.target.closest("[data-apc]"); if (!el) return;
-      draft[el.dataset.apc] = el.checked; previewDraft();
+    box.querySelectorAll("[data-ap]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.ap, value = button.dataset.v;
+        if (!AP.OPTIONS[key] || !AP.OPTIONS[key].some(([allowed]) => allowed === value)) return;
+        draft[key] = value;
+        previewDraft();
+      });
     });
+    box.querySelectorAll("[data-apc]").forEach((input) => {
+      input.addEventListener("change", () => {
+        draft[input.dataset.apc] = input.checked;
+        previewDraft();
+      });
+    });
+    box.querySelectorAll("[data-save-theme]").forEach((button) => button.addEventListener("click", saveDraft));
+    box.querySelectorAll("[data-discard-theme]").forEach((button) => button.addEventListener("click", discardDraft));
+    const reset = $("#st-lookreset", box);
+    if (reset) {
+      reset.setAttribute("aria-label", "Preview default appearance; save to apply");
+      reset.addEventListener("click", () => {
+        draft = clone(AP.DEFAULTS);
+        previewDraft();
+        announce("Default appearance previewed. Save theme to keep it.");
+      });
+    }
     box.addEventListener("keydown", (e) => {
-      const radio = e.target.closest('[role="radio"]'); if (!radio || !["ArrowRight","ArrowDown","ArrowLeft","ArrowUp","Home","End"].includes(e.key)) return;
+      const target = e.target instanceof Element ? e.target : e.target && e.target.parentElement;
+      const radio = target && target.closest('[role="radio"]');
+      if (!radio || !["ArrowRight","ArrowDown","ArrowLeft","ArrowUp","Home","End"].includes(e.key)) return;
       const group = radio.closest('[role="radiogroup"]'); const radios = [...group.querySelectorAll('[role="radio"]')];
       let i = radios.indexOf(radio);
       if (e.key === "Home") i = 0; else if (e.key === "End") i = radios.length - 1;
       else i = (i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1) + radios.length) % radios.length;
       e.preventDefault(); radios[i].focus(); radios[i].click();
     });
-    box.querySelectorAll("[data-close-request]").forEach((b) => b.onclick = close);
-    const reset = $("#st-lookreset", box); if (reset) reset.setAttribute("aria-label", "Preview default appearance; save to apply");
+    box.querySelectorAll("[data-close-request]").forEach((button) => button.onclick = close);
   }
   async function myChart() {
     try { const r = await fetch("/api/profile/birth", { cache: "no-store" }); const j = r.ok ? await r.json() : null; const b = j && j.birth;
